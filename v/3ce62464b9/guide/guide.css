@@ -1,0 +1,964 @@
+/* The guide "How old is my globe?" (guide/index.html → dateaglobe.app/how-old-is-my-globe/).
+   On purpose a page of its own: it shares no stylesheet with the app, so a change to the app can never shift the
+   article and the other way round. Its look is copied from the app's (app/style.css) and must stay the same: warm
+   paper, deep ink ocean, brass accents, the Iowan serif, the landing's odometer, help's brass-ringed globes, the result
+   screen's timeline rows, the Yes/No buttons, the credits' ruled rows and the "New" tag.
+   Unlike the app this page scrolls: it is an article. */
+:root {
+  --paper: #f4ecdc; --paper-2: #ebe0c8; --paper-3: #e2d4b6; --card: #fffaf0;
+  --ink: #1f2a37; --ink-soft: #4a5565; --ocean: #1d3550; --ocean-2: #24415f;
+  --land: #e9dcc0; --border: #9c8a66; --brass: #b08a3e; --accent: #b5452c; --ok: #3f6b4a;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --read: 680px; --wide: 920px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-gutter: stable; } /* the lock below takes no width */
+body {
+  margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+
+/* --- the opening screen: a copy of the app's landing (app/style.css "Landing"), one screen tall -------------------------
+   The same words, rolling year and globe rising from the bottom edge (guide.js draws it as globe.js does);
+   only the title and the line under it are the guide's. The vp-* classes on <html> are the app's layouts, set by the
+   page's own copy of its rule: vp-wide (laptops), vp-stacked (phones and upright tablets), vp-short (a phone on its
+   side), vp-page (an upright tablet), vp-touch (no hover). */
+.brand-mark { color: var(--brass); }
+.land { position: relative; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))); }
+.land-stage {
+  position: relative; overflow: hidden; min-height: 100vh; min-height: 100svh;
+  display: flex; justify-content: center; align-items: flex-start;
+  padding: calc(env(safe-area-inset-top, 0px) + max(6vh, 36px)) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+}
+/* The scene (guide.js adds .scene where it plays): the stage is one screen; "Read the guide" plays the scene on it, and
+   from then on it is the page's first screen with the article under it. Until then the page does not scroll
+   (html.locked, guide.js "the scene's lock"): no scrollbar, no bounce, no pull-to-refresh */
+.land.scene .land-stage { height: 100vh; height: 100svh; min-height: 0; }
+html.locked { overflow: hidden; }
+html.has-scene { overscroll-behavior-y: none; } /* no bounce or pull-to-refresh up or down (sideways stays: the back swipe) */
+.land-next:focus { outline: none; } /* focus moves here when the scene has played (guide.js) */
+/* The scene's second screen (the app's help, page 2): "The world in" over the year, which runs on by itself as the
+   help's does (its wheels turn like a meter's: no transition), and beside the globe the app in a few lines and its two
+   doors. guide.js places them; in the page's flow (reduced motion, no script) they follow the landing, centred */
+.land-when { position: absolute; left: 0; top: 0; margin: 0; opacity: 0; visibility: hidden; pointer-events: none; white-space: nowrap; font: 600 11px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--brass); }
+.odometer.run .strip { transition: none; }
+/* the scene's moving parts on layers of their own, so a frame moves them instead of repainting the words around them
+   (the year's wheels turn every frame; the brand and the words are left out: a layer would blur scaled text, and
+   on some screens draw it in plainer greyscale) */
+.land.scene .odometer, .land.scene .odometer .strip { will-change: transform; }
+.land-next { max-width: 34em; margin: 0 auto; padding: 56px 24px 28px; text-align: center; }
+.next-title { margin: 0 0 12px; font: 500 clamp(30px, 3.1vw, 44px)/1.12 var(--serif); letter-spacing: -.01em; color: var(--ink); }
+.next-text { margin: 0 0 26px; font: clamp(16.5px, 1.3vw, 19px)/1.55 var(--serif); color: var(--ink-soft); text-wrap: balance; }
+.next-text-a { margin-bottom: .7em; }
+.next-doors { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.next-doors > a { flex: 1 1 auto; justify-content: center; min-height: 52px; }
+/* under the doors: the quiet way on into the article. A hairline closes the two offers; under it the reading voice,
+   soft and in italic, with the brass arrow: plainly a link, plainly not a third button (the tag's ::after keeps a
+   finger-sized target round it) */
+.next-read { margin: 24px 0 0; padding-top: 4px; border-top: 1px solid var(--paper-3); }
+.next-read .more { gap: 8px; padding: 12px 0; background: none; border: 0; border-radius: 0; font: italic 17px/1.2 var(--serif); letter-spacing: 0; text-transform: none; color: var(--ink-soft); transition: color .15s; }
+.next-read .more:hover { color: var(--ink); }
+.next-read .more svg { width: 9px; height: 12px; }
+.land-next.is-tight .next-read { margin-top: 12px; padding-top: 0; }
+.land .land-next.is-tight .next-read .more { padding: 10px 0; font-size: 15.5px; }
+.land-when.is-off { display: none; }
+.land-stage > .land-next { position: absolute; left: 0; top: 0; max-width: none; margin: 0; padding: 0; }
+.land-stage > .land-next > * { opacity: 0; visibility: hidden; }
+.land-next.is-left { text-align: left; }
+.land-next.is-left .next-text { text-wrap: wrap; } /* not "pretty": Safari evens a whole paragraph and leaves a wide right gap */
+.land-next.is-left .next-doors { justify-content: flex-start; }
+/* a phone on its side with little room: the same words, a size down */
+.land .land-next.is-tight .next-title { font-size: 22px; margin-bottom: 6px; }
+.land .land-next.is-tight .next-text { font-size: 14px; line-height: 1.4; margin-bottom: 12px; }
+.land .land-next.is-tight .next-text-a { margin-bottom: 6px; }
+.land .land-next.is-tight .next-doors > a { min-height: 42px; padding: 10px 14px; gap: 8px; font-size: 14px; }
+.vp-stacked:not(.vp-page) .land-next.is-tight .next-doors > a { padding: 10px 6px; gap: 6px; font-size: 12.5px; letter-spacing: 0; }
+.vp-short .land-next.is-tight .next-doors { flex-wrap: nowrap; } /* on its side the doors stay side by side, a touch smaller */
+.vp-short .land-next.is-tight .next-doors > a { padding: 11px 12px; font-size: 14px; white-space: nowrap; }
+.vp-stacked:not(.vp-page) .next-title { font-size: clamp(26px, 7.4vw, 34px); }
+.vp-stacked:not(.vp-page) .next-text { font-size: clamp(15.5px, 4.2vw, 17px); }
+/* phones, in the scene: no title over the words (the brand is in the top bar), and the words set left */
+.vp-stacked:not(.vp-page) .land-stage > .land-next .next-title { display: none; }
+.vp-stacked:not(.vp-page) .land-stage > .land-next { text-align: left; }
+.vp-stacked:not(.vp-page) .land-stage > .land-next .next-text { text-wrap: wrap; }
+.vp-stacked:not(.vp-page) .land-stage > .land-next .next-doors { justify-content: flex-start; }
+/* phones: the two doors side by side, a size smaller (guide.js stacks them again where they would not fit) */
+.vp-stacked:not(.vp-page) .next-doors { flex-wrap: nowrap; gap: 8px; }
+.vp-stacked:not(.vp-page) .next-doors > a { flex: 1 1 0; min-width: 0; min-height: 48px; gap: 7px; padding: 12px 8px; font-size: clamp(13px, 3.6vw, 14.5px); letter-spacing: .01em; white-space: nowrap; }
+.vp-stacked:not(.vp-page) .land-next.doors-stack .next-doors { flex-wrap: wrap; }
+.vp-stacked:not(.vp-page) .land-next.doors-stack .next-doors > a { flex-basis: 100%; }
+/* The app's top-bar brand (app/style.css .topbar .brand): where the second screen keeps it, top left. The landing's
+   brand line turns into it as the scene plays (guide.js moves both and crosses them over) */
+.land-bar-brand {
+  --bar-h: 54px; --bar-pad: 28px;
+  position: fixed; z-index: 30; left: calc(env(safe-area-inset-left, 0px) + var(--bar-pad)); top: calc(env(safe-area-inset-top, 0px) + var(--bar-h) / 2); margin-top: -.6em;
+  font: 600 22px/1.2 var(--serif); letter-spacing: .02em; white-space: nowrap; color: var(--ink); text-decoration: none;
+  transform-origin: 0 0; opacity: 0; visibility: hidden;
+}
+.vp-stacked .land-bar-brand, .vp-short .land-bar-brand { --bar-h: 52px; --bar-pad: 20px; font-size: 19px; }
+.vp-short .land-bar-brand { --bar-h: 44px; }
+@media (max-width: 370px) { .vp-stacked .land-bar-brand { --bar-pad: 16px; font-size: 17px; } }
+.hero-brand { transform-origin: 0 0; }
+.no-js .land-bar-brand { display: none; }
+
+
+.land-globe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.hero { position: relative; text-align: center; padding: 0 24px; }
+.hero > * { animation: rise .9s cubic-bezier(.2,.7,.2,1) backwards; }
+.hero > :nth-child(2) { animation-delay: .1s; }
+.hero > :nth-child(3) { animation-delay: .15s; }
+.hero > :nth-child(4) { animation-delay: .2s; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.hero-brand { display: block; width: max-content; margin: 0 auto 4vh; text-decoration: none; font: 600 14px var(--serif); letter-spacing: .32em; text-transform: uppercase; color: var(--brass); }
+.hero-title { font: 500 clamp(34px, 4.8vw, 62px)/1.08 var(--serif); letter-spacing: -.01em; margin: 0; color: var(--ink); text-wrap: balance; }
+/* the guide's line under the title (the app's landing has none): the reading voice, softer */
+.hero-sub { max-width: 34em; margin: 2.2vh auto 0; font: clamp(17px, 1.45vw, 20px)/1.5 var(--serif); color: var(--ink-soft); text-wrap: balance; }
+.odometer {
+  display: flex; justify-content: center; gap: 2px; margin: 2.4vh 0 3.2vh;
+  font: 500 clamp(40px, 5.6vw, 72px)/1 var(--serif); color: var(--brass);
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+          mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+}
+.odometer .digit { display: inline-block; height: 1.15em; overflow: hidden; }
+.odometer .strip { display: flex; flex-direction: column; transition: transform 1.4s cubic-bezier(.65,0,.25,1); }
+.odometer .strip span { height: 1.15em; display: grid; place-items: center; }
+.odometer .digit:nth-child(2) .strip { transition-delay: .08s; }
+.odometer .digit:nth-child(3) .strip { transition-delay: .16s; }
+.odometer .digit:nth-child(4) .strip { transition-delay: .24s; }
+/* phones and upright tablets */
+.vp-stacked .land-stage { padding-top: calc(env(safe-area-inset-top, 0px) + max(7vh, 32px)); }
+.vp-stacked .hero-brand { margin-bottom: 3.2vh; }
+.vp-stacked .hero-title { font-size: clamp(30px, 8.4vw, 50px); }
+.vp-stacked .odometer { font-size: clamp(42px, 11vw, 68px); margin: 2.2vh 0 2.8vh; }
+@media (max-height: 600px) { .vp-stacked .hero-brand { margin-bottom: 2vh; } .vp-stacked .odometer { margin: 1.4vh 0 2vh; } }
+/* on its side: the words on the left, the globe rising on the right */
+.vp-short .land-stage { justify-content: flex-start; align-items: center; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) calc(env(safe-area-inset-left, 0px) + 6vw); }
+.vp-short .hero { text-align: left; padding: 0; max-width: 50vw; }
+.vp-short .hero-brand { margin: 0 0 14px; }
+.vp-short .hero-title { font-size: clamp(26px, 4.4vw, 40px); }
+.vp-short .hero-sub { margin-left: 0; font-size: 15px; }
+.vp-short .odometer { justify-content: flex-start; font-size: clamp(36px, 6vw, 54px); margin: 10px 0 18px; }
+/* upright tablets: the laptop's type sizes */
+.vp-page .hero-title { font-size: clamp(50px, 6.6vw, 62px); }
+.vp-page .odometer { font-size: clamp(68px, 8.8vw, 72px); }
+.vp-page .land-stage { padding-top: calc(env(safe-area-inset-top, 0px) + max(9vh, 36px)); }
+/* laptops: the words a touch smaller and higher */
+.vp-wide .land-stage { padding-top: calc(env(safe-area-inset-top, 0px) + max(5vh, 32px)); }
+.vp-wide .hero-title { font-size: clamp(34px, 4.5vw, 58px); }
+.vp-wide .odometer { font-size: clamp(40px, 5.2vw, 66px); margin: 2vh 0 2.6vh; }
+.vp-wide .hero-brand { margin-bottom: 3vh; }
+/* More below: a paper tag where the app's landing has its buttons, under the year (upright screens: midway between the
+   year and the globe's ring, guide.js placeMore). The "New" tag's label voice on the paper button's surface, its arrow
+   dipping now and then; it steps aside with the words as the scene starts */
+.more {
+  position: relative; display: inline-flex; align-items: center; gap: 9px; padding: 9px 14px 9px 17px; white-space: nowrap; text-decoration: none;
+  font: 600 11px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--ink);
+  background: #fffaf0; border: 1px solid var(--paper-3); border-radius: 999px;
+  transition: border-color .15s;
+}
+.hero > .more { animation-delay: .35s; }
+.more::after { content: ''; position: absolute; inset: -8px -6px; } /* a finger-sized target */
+.more svg { width: 10px; height: 14px; fill: none; stroke: var(--brass); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; animation: more-dip 3.2s 1.4s ease-in-out infinite; }
+.more:hover { border-color: var(--ink-soft); }
+.vp-touch .more:hover { border-color: var(--paper-3); }
+.more-word { display: contents; }
+/* Laptops: the tag is only its arrow, in the screen's bottom right corner, dipping now and then */
+.vp-wide:not(.vp-touch) .hero { position: static; }
+.vp-wide:not(.vp-touch) .hero > .more { position: absolute; right: calc(env(safe-area-inset-right, 0px) + 30px); bottom: 26px; margin: 0; padding: 10px 12px; background: none; border: 0; border-radius: 0; }
+.vp-wide:not(.vp-touch) .hero > .more .more-word { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.vp-wide:not(.vp-touch) .hero > .more svg { width: 16px; height: 24px; stroke-width: 1.4; transition: stroke .15s; }
+.vp-wide:not(.vp-touch) .hero > .more:hover svg { stroke: var(--ink); }
+/* the answer to a hand that tries to scroll the landing (guide.js nudge): two quick dips of the arrow */
+.more.is-nudged svg { animation: more-nudge .56s cubic-bezier(.3,0,.3,1) 1; }
+@keyframes more-nudge { 0%, 50%, 100% { transform: none; } 25%, 75% { transform: translateY(5px); } }
+@keyframes more-dip { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(3px); } 88% { transform: translateY(-.5px); } }
+@media (prefers-reduced-motion: reduce) { .more svg { animation: none; } }
+.byline { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 26px auto 0; font: 14px/1.35 var(--sans); color: var(--ink-soft); text-align: left; }
+.byline img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--brass); }
+.byline b { display: block; font: 600 15px var(--serif); color: var(--ink); }
+
+/* --- the reading column ----------------------------------------------------------------- */
+main { padding-bottom: 40px; }
+.read { max-width: var(--read); margin-inline: auto; }
+.wide { max-width: var(--wide); margin-inline: auto; }
+section { margin-top: clamp(72px, 10vw, 120px); }
+.kicker { margin: 0 0 14px; font: 600 12px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+h2 { margin: 0 0 18px; font: 500 clamp(30px, 3.6vw, 42px)/1.14 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
+p.body { margin: 0 0 1em; font: 19px/1.65 var(--serif); color: var(--ink); }
+
+/* --- the question cards' shared parts, and the two buttons ------------------------------- */
+.t-count { margin: 0 0 12px; display: flex; align-items: center; gap: 12px; font: 600 12px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+.dots { display: inline-flex; gap: 7px; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--border); }
+.dots i.done { background: var(--ink-soft); border-color: var(--ink-soft); }
+.dots i.now { background: var(--ink); border-color: var(--ink); transform: scale(1.25); }
+.t-title { margin: 0 0 22px; font: 500 clamp(26px, 2.8vw, 34px)/1.18 var(--serif); text-wrap: balance; min-height: 2.36em; }
+.yesno { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 440px; }
+.unsure { margin-top: 14px; padding: 4px 0; border: 0; background: none; cursor: pointer; font: 16px var(--sans); color: var(--ink-soft); border-bottom: 1px solid var(--paper-3); }
+.unsure:hover { color: var(--ink); border-bottom-color: var(--ink-soft); }
+.btn-begin {
+  display: inline-flex; align-items: center; gap: 14px; cursor: pointer; text-decoration: none;
+  font: 500 16px var(--sans); letter-spacing: .02em; color: var(--paper);
+  background: var(--ink); border: 0; border-radius: 4px; padding: 15px 22px 15px 26px; transition: background .2s;
+}
+.btn-begin .arrow { transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+.btn-begin:hover { background: var(--ocean); }
+.btn-begin:hover .arrow { transform: translateX(4px); }
+.btn-paper {
+  display: inline-flex; align-items: center; justify-content: center; padding: 15px 26px; cursor: pointer; text-decoration: none; position: relative;
+  font: 500 16px var(--sans); letter-spacing: .02em; color: var(--ink); background: var(--card); border: 1px solid var(--paper-3); border-radius: 4px;
+  transition: border-color .15s, background .15s;
+}
+.btn-paper:hover { border-color: var(--ink-soft); }
+
+/* --- a globe in its brass ring, and its caption ------------------------------------------- */
+.lens { position: relative; width: 264px; height: 264px; }
+.lens canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .45s ease; } /* sized to the lens even before its first drawing (a blank canvas is 300 px wide: on a 320 px phone the page would zoom out) */
+.lens canvas.top { z-index: 1; }
+.lens-cap { margin: 10px 0 0; text-align: center; font: italic 14px var(--serif); color: var(--ink-soft); font-variant-numeric: lining-nums; }
+
+/* --- the landing's paper tag, and the colophon ------------------------------------------- */
+.hero-new {
+  position: absolute; top: -13px; right: -12px; transform: rotate(9deg); transform-origin: 0 50%;
+  padding: 3px 8px 3px 15px; border: 1px solid var(--brass); border-radius: 2px 3px 3px 2px; background: var(--card);
+  font: 600 10px/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); pointer-events: none;
+}
+.hero-new::before { content: ''; position: absolute; left: 5px; top: 50%; width: 3px; height: 3px; margin-top: -2.5px; border: 1px solid var(--brass); border-radius: 50%; }
+footer { max-width: var(--wide); margin: 90px auto 0; padding: 18px 0 28px; border-top: 1px solid var(--paper-3); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font: 12.5px/1.5 var(--sans); color: var(--ink-soft); }
+footer p { margin: 0; } footer i { font-style: normal; }
+footer a { color: inherit; text-decoration: none; }
+footer a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; }
+
+/* --- phones and narrow windows -------------------------------------------------------------- */
+@media (max-width: 700px) {
+  p.body { font-size: 18px; }
+  .lens { width: 232px; height: 232px; }
+  .yesno { max-width: none; }
+  .btn-begin { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero > * { animation: none; }
+  .odometer .strip, .lens canvas { transition: none; }
+}
+
+/* --- without JavaScript: the text and every clue stay; the parts that need a script step aside ----------------- */
+.no-js .land-globe, .no-js .odometer, .no-js .cs-find { display: none; }
+.no-js .land-stage { min-height: 0; padding-bottom: 8px; }
+.no-js .hero .more { display: none; }
+
+/* --- the glass: the top bar while reading (2026-12-02) ------------------------------------------------------------------
+   The brand stays at the top left from the second screen on. Text that comes up under it
+   blurs away into the paper: stacked backdrop blurs, each masked to end sooner the stronger it is, under a paper tint
+   that eases out. No bar, no line. guide.js ("the header") sets --tab 0→1 as content first reaches the strip, anywhere across the width; each layer fades by its OWN opacity (opacity/mask/filter/
+   will-change on the wrapper would make it a backdrop root and the blurs would see nothing).
+   Markup, right before #land-bar: <div class="glass" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div> */
+html { background-color: var(--paper); } /* Safari 26 tints its bars from html/body */
+.glass {
+  --bar-h: 54px; --fall: 28px; --gh: calc(env(safe-area-inset-top, 0px) + var(--bar-h) + var(--fall));
+  position: fixed; z-index: 29; top: 0; left: 0; right: 0; height: var(--gh); pointer-events: none; visibility: hidden;
+}
+.vp-stacked .glass { --bar-h: 52px; }
+.vp-short .glass { --bar-h: 44px; --fall: 24px; }
+.glass > * { position: absolute; inset: 0; opacity: var(--tab, 0); }
+.glass > i:nth-child(1) { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px);
+  -webkit-mask-image: linear-gradient(#000 0 55%, rgb(0 0 0/.5) 72%, rgb(0 0 0/.15) 86%, transparent 96%);
+          mask-image: linear-gradient(#000 0 55%, rgb(0 0 0/.5) 72%, rgb(0 0 0/.15) 86%, transparent 96%); }
+.glass > i:nth-child(2) { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(#000 0 45%, rgb(0 0 0/.5) 60%, rgb(0 0 0/.15) 74%, transparent 84%);
+          mask-image: linear-gradient(#000 0 45%, rgb(0 0 0/.5) 60%, rgb(0 0 0/.15) 74%, transparent 84%); }
+.glass > i:nth-child(3) { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(#000 0 35%, rgb(0 0 0/.5) 48%, rgb(0 0 0/.15) 60%, transparent 70%);
+          mask-image: linear-gradient(#000 0 35%, rgb(0 0 0/.5) 48%, rgb(0 0 0/.15) 60%, transparent 70%); }
+.glass > i:nth-child(4) { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(#000 0 22%, rgb(0 0 0/.5) 34%, rgb(0 0 0/.15) 46%, transparent 56%);
+          mask-image: linear-gradient(#000 0 22%, rgb(0 0 0/.5) 34%, rgb(0 0 0/.15) 46%, transparent 56%); }
+.glass > b { background-image: linear-gradient(rgb(244 236 220/.9) 0, rgb(244 236 220/.88) 30%, rgb(244 236 220/.8) 42%,
+  rgb(244 236 220/.62) 52%, rgb(244 236 220/.42) 64%, rgb(244 236 220/.24) 76%, rgb(244 236 220/.1) 87%,
+  rgb(244 236 220/.03) 94%, rgb(244 236 220/0) 100%); }
+/* no backdrop blur, or less transparency asked for: the tint alone, a little stronger (written, not rendered/tested) */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass > i { display: none; }
+  .glass > b { background-image: linear-gradient(rgb(244 236 220/.96) 0, rgb(244 236 220/.94) 42%, rgb(244 236 220/.6) 62%, rgb(244 236 220/.2) 82%, rgb(244 236 220/0) 100%); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass > i { display: none; }
+  .glass > b { background-image: linear-gradient(rgb(244 236 220/.96) 0, rgb(244 236 220/.94) 42%, rgb(244 236 220/.6) 62%, rgb(244 236 220/.2) 82%, rgb(244 236 220/0) 100%); }
+}
+.no-js .glass { display: none; }
+
+/* ==========================================================================================================================
+   Direction A — "The Bound Guide": one centred axis, a book page. Text in a 640 px column, figures as plates that step
+   out to 920 px on the same axis, a brass ◍ between parts, "In this guide" after the short answer.
+   Laid over the article rules above (2026-12-02): it wins where they differ. The landing and the scene are untouched.
+   ========================================================================================================================== */
+:root { --main: 640px; --wide: 920px; --body: 20px; --lh: 1.6; --sec: 80px; --mark: 48px; }
+@media (max-width: 1099px) { :root { --body: 19px; --lh: 1.58; --sec: 72px; } }
+@media (max-width: 699px)  { :root { --body: 18px; --lh: 1.5; --sec: 58px; --mark: 32px; } }
+@media (max-width: 359px)  { :root { --body: 17px; --lh: 1.47; --sec: 48px; } }
+/* iPads and up: a wider side margin (the landing bleeds out of it as before) */
+@media (min-width: 700px) {
+  body { padding-left: max(32px, env(safe-area-inset-left, 0px)); padding-right: max(32px, env(safe-area-inset-right, 0px)); }
+  .land { margin-left: calc(-1 * max(32px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(32px, env(safe-area-inset-right, 0px))); }
+}
+
+/* --- one axis: every block of the article centres on it; text 640, plates 920 ------------------------------------------ */
+main > section:not(.land), main > .byline { max-width: none; }
+main > section:not(.land) > *, main > .byline { max-width: var(--main); margin-inline: auto; }
+.byline, .post-head, main > section[id], #q2 { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 88px); } /* under the glass */
+
+/* --- rhythm: a part starts with the brand's ◍, then its kicker, heading and lead-in ------------------------------------- */
+main > section { margin-top: var(--sec); }
+main > section[id]:not(.land)::before {
+  content: '◍'; display: block; margin: 0 auto var(--mark); text-align: center;
+  font: 14px/1 var(--serif); color: var(--brass);
+}
+.kicker { margin: 0 0 12px; font: 600 12px/1.3 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--brass); }
+h2 { margin: 0 0 20px; font: 500 44px/1.1 var(--serif); letter-spacing: -.012em; text-wrap: balance; }
+p.body { margin: 0 0 .9em; font: var(--body)/var(--lh) var(--serif); }
+p.lead-in { margin-bottom: 0; }
+@media (max-width: 1099px) { h2 { font-size: 40px; } }
+@media (max-width: 699px)  { h2 { font-size: 32px; line-height: 1.12; margin-bottom: 16px; } .kicker { font-size: 11px; } }
+@media (max-width: 359px)  { h2 { font-size: 29px; } }
+
+/* --- byline: a ruled line under the landing, left on the text column ------------------------------------------------- */
+.byline { justify-content: flex-start; gap: 14px; margin-top: 72px; padding: 16px 0; border-block: 1px solid var(--paper-3); }
+.byline img { width: 44px; height: 44px; flex: none; }
+.byline b { font: 600 16px/1.3 var(--serif); }
+.by-meta { display: block; font: 13px/1.45 var(--sans); color: var(--ink-soft); }
+.by-meta time { font-variant-numeric: lining-nums; }
+
+/* the story under the byline: plain body text, close to the header */
+main > section.story { margin-top: 44px; }
+.story p.body:last-child { margin-bottom: 0; }
+.story a { text-decoration-color: var(--paper-3); text-underline-offset: .18em; }
+.story a:hover { color: var(--brass); }
+@media (max-width: 699px) { main > section.story { margin-top: 32px; } }
+.lens-cap { margin-top: 12px; font-size: 15px; }
+@media (max-width: 699px) { .lens-cap { font-size: 14px; } }
+
+/* --- the cheat sheet (2026-12-23): one screen under the glass bar, wider than the article. The heading and the search stay,
+   the list scrolls: a row per clue, with the decade large beside its rows ------------------------------------------------ */
+main > section#cheat-sheet { position: relative; box-sizing: border-box; display: flex; flex-direction: column; max-width: 1160px; height: calc(100vh - 50px); height: calc(100svh - 50px); max-height: 900px; margin: calc(var(--sec) + 40px) auto 0; padding: 26px 0 16px; scroll-margin-top: 50px; }
+main > section#cheat-sheet > * { width: 100%; max-width: none; }
+main > section#cheat-sheet::before { position: absolute; left: 0; right: 0; top: -34px; margin: 0; } /* above the screen, so the list gets its height */
+.cs-head { flex: none; }
+.cs-head > h2 { margin-bottom: 12px; }
+.cs-head > .body { margin: 0; }
+.cs-find { position: relative; margin-top: 14px; } /* the list's top edge, as wide as the list */
+.cs-find > svg { position: absolute; left: 1px; top: 50%; width: 18px; height: 18px; margin-top: -9px; fill: none; stroke: var(--ink-soft); stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }
+.cs-find input { box-sizing: border-box; display: block; width: 100%; height: 48px; padding: 0 0 0 30px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; font: 18px var(--serif); color: var(--ink); outline: none; -webkit-appearance: none; appearance: none; transition: border-color .15s, box-shadow .15s; }
+.cs-find input:not(:placeholder-shown) { padding-right: 106px; } /* room for the count and the cross */
+.cs-find input::placeholder { color: #746f60; opacity: 1; }
+.cs-find input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.cs-find input:focus { border-color: var(--brass); box-shadow: 0 1px 0 var(--brass); }
+.cs-clear { position: absolute; right: -13px; top: 2px; width: 44px; height: 44px; padding: 13px; border: 0; background: none; cursor: pointer; } .cs-clear[hidden] { display: none; }
+.cs-clear svg { display: block; width: 18px; height: 18px; fill: none; stroke: var(--ink-soft); stroke-width: 1.6; stroke-linecap: round; }
+.cs-count { position: absolute; right: 36px; top: 50%; transform: translateY(-50%); font: 13px/1 var(--sans); color: var(--ink-soft); pointer-events: none; }
+/* the list scrolls by itself; the column heads and the decade stay in view, and the last row in view fades out */
+.cs-list { flex: 1 1 0; min-height: 0; overflow: hidden auto; padding-bottom: 44px; scrollbar-width: none; -webkit-mask-image: linear-gradient(to top, transparent, #000 64px); mask-image: linear-gradient(to top, transparent, #000 64px); }
+.cs-list::-webkit-scrollbar { display: none; }
+.cs-list:focus-visible { outline-offset: -2px; }
+.cs-t { --cols: 92px minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.2fr); --dec: 168px; display: block; text-align: left; }
+.cs-t thead { display: block; position: sticky; top: 0; z-index: 2; padding-left: var(--dec); background: var(--paper); border-bottom: 1px solid var(--border); }
+.cs-t tr { display: grid; grid-template-columns: var(--cols); column-gap: 20px; }
+.cs-t thead th { padding: 14px 0 11px; font: 600 11px/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+.cs-t tbody { display: grid; grid-template-columns: var(--dec) minmax(0, 1fr); border-top: 1px solid var(--border); margin-top: -1px; }
+.cs-t tbody > tr { grid-column: 2; align-items: baseline; padding: 10px 0 11px; border-top: 1px solid var(--paper-3); }
+.cs-t tbody > .cs-d { grid-area: 1 / 1 / span 40 / 2; display: block; padding: 0; border: 0; }
+.cs-t tbody > .cs-d + tr { border-top-color: transparent; }
+.cs-d th { display: block; position: sticky; top: 40px; padding: 9px 0 10px; font: 400 40px/1 var(--serif); letter-spacing: -.01em; color: var(--ink); font-variant-numeric: lining-nums; }
+.cs-t td { padding: 0; }
+.cs-y { font: 500 20px/1.35 var(--serif); color: var(--brass); font-variant-numeric: lining-nums tabular-nums; }
+.cs-n { font: 20px/1.35 var(--serif); color: var(--ink); }
+.cs-t td.cs-w { text-wrap: balance; font: 14.5px/1.4 var(--sans); color: var(--ink-soft); }
+.cs-t[hidden], .cs-t tbody[hidden], .cs-t tr[hidden] { display: none; }
+.cs-none { margin: 32px 0; font: var(--body)/var(--lh) var(--serif); }
+.cs-head a { color: var(--ink); text-decoration-color: var(--brass); text-underline-offset: .18em; }
+@media (max-width: 1099px) {
+  .cs-t { --dec: 116px; --cols: 64px minmax(0, 1fr) minmax(0, 1fr); } .cs-d th { font-size: 32px; }
+  .cs-t thead .cs-w { display: none; } .cs-t td.cs-w { grid-column: 2; margin-top: 1px; } .cs-new { grid-column: 3; grid-row: 1 / span 2; }
+}
+/* phones: no decades, the year is enough; three or four clues in view, the rest scrolls */
+@media (max-width: 699px) {
+  main > section#cheat-sheet { height: auto; padding: 16px 0 8px; } .cs-list { flex: none; height: clamp(230px, 100svh - 322px, 290px); }
+  .cs-head > h2 { font-size: min(32px, 7.5vw); } /* on one line */ .cs-head > .body { font-size: 17px; line-height: 1.42; } .cs-find { margin-top: 8px; }
+  .cs-t { --cols: 46px minmax(0, 1fr) minmax(0, 1fr); } .cs-t tr { column-gap: 12px; }
+  .cs-t thead { padding-left: 0; } .cs-t thead th { padding: 11px 0 9px; font-size: 10px; letter-spacing: .1em; }
+  .cs-t tbody { display: block; border-top-color: var(--paper-3); }
+  .cs-t tbody > .cs-d { display: none; }
+  .cs-y, .cs-n { font-size: 17px; line-height: 1.3; } .cs-t td.cs-w { grid-column: 2 / -1; font-size: 13.5px; } .cs-new { grid-row: auto; }
+}
+@media (max-width: 359px) { .cs-head > h2 { margin-bottom: 10px; } .cs-head > .body { font-size: 16px; line-height: 1.4; } .cs-find { margin-top: 2px; } .cs-t { --cols: 40px minmax(0, 1fr) minmax(0, 1fr); } .cs-t tr { column-gap: 10px; } .cs-y, .cs-n { font-size: 15.5px; } }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) { /* a phone on its side: no decades either */
+  .cs-t { --dec: 0px; } .cs-t tbody { display: block; border-top-color: var(--paper-3); } .cs-t tbody > .cs-d { display: none; }
+}
+/* laptops: a little less than the whole screen */
+@media (min-width: 1100px) and (min-height: 640px) { main > section#cheat-sheet { height: calc(100vh - 150px); height: calc(100svh - 150px); max-height: 760px; scroll-margin-top: 84px; } }
+/* too low a screen for the heading and the list together (a phone on its side): the list has a height of its own */
+@media (max-height: 500px) { main > section#cheat-sheet { height: auto; max-height: none; } .cs-list { flex: none; height: clamp(230px, 100svh - 90px, 300px); } }
+
+/* --- questions: the heading and under it one column of questions, on every screen; a thin line only between two of them.
+   A tap folds the answer open under its question, and the brass plus becomes a minus (guide.js moves it) --------------- */
+main > section#questions > * { max-width: 760px; }
+.faq { overflow-anchor: none; } /* the page stays put while an answer opens */
+.faq details + details { border-top: 1px solid var(--paper-3); }
+.faq summary { display: flex; justify-content: space-between; gap: 24px; padding: 17px 0; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq h3 { margin: 0; font: 500 22px/1.3 var(--serif); transition: color .15s; }
+.faq summary i { position: relative; flex: none; width: 16px; height: 1.3em; font-size: 22px; color: var(--brass); }
+.faq summary i::before, .faq summary i::after { content: ''; position: absolute; left: 0; top: calc(50% - 1px); width: 16px; height: 2px; border-radius: 1px; background: currentColor; transition: transform .34s cubic-bezier(.4,0,.2,1); }
+.faq summary i::after { transform: rotate(90deg); }
+.faq details[open]:not(.is-closing) summary i::after { transform: none; }
+.faq p { margin: 0; padding: 0 56px 24px 0; font: 18.5px/1.58 var(--serif); color: var(--ink); }
+.faq p a { color: var(--ink); text-decoration-color: var(--brass); text-underline-offset: .18em; }
+@media (hover: hover) and (pointer: fine) { .faq summary:hover h3 { color: var(--brass); } }
+/* phones: one size with which most questions fit on a line; a longer one runs on, with the plus on its first line */
+@media (max-width: 699px) { .faq summary { gap: 14px; padding: 14px 0; } .faq h3, .faq summary i { font-size: 17px; } .faq h3 { text-wrap: pretty; } .faq summary i { width: 14px; } .faq summary i::before, .faq summary i::after { width: 14px; } .faq p { padding: 0 28px 18px 0; font-size: 16px; line-height: 1.5; } }
+@media (max-width: 374px) { .faq h3, .faq summary i { font-size: 16.5px; } .faq p { padding-right: 0; font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .faq summary i::before, .faq summary i::after { transition: none; } }
+
+/* --- the colophon ------------------------------------------------------------------------------------------------------ */
+footer { max-width: var(--wide); margin-top: 96px; padding: 20px 0 32px; }
+/* phones: one quiet line; the credits for the map are in the app's help and on wider screens */
+@media (max-width: 699px) { footer { display: block; margin-top: 56px; padding: 0 0 28px; border: 0; text-align: center; font-size: 13px; } footer p + p { display: none; } }
+
+/* --- the blog's header: where the second scene arrives (2026-12-03) ----------------------------------------------------
+   The top of the blog: its title, a date line, its line and the byline between hairlines, then straight into the
+   article. In the scene the landing and the second screen fold away above it once it has arrived (.land.is-gone, guide.js
+   "the second scene"), so it is the top of the page, under the brand. Without the scene the landing above already
+   carries the title and line, so only the date line and the byline show. */
+.land.is-gone { height: 0; overflow: clip; }
+.land.scene .land-stage { transform-origin: 50% 100%; } /* the second scene draws it back towards its foot */
+.post-head { max-width: var(--main); margin: 72px auto 0; }
+.land.scene ~ .post-head { margin-top: 0; padding-top: calc(env(safe-area-inset-top, 0px) + clamp(96px, 15vh, 150px)); }
+.post-head:focus { outline: none; }
+.post-title { margin: 0 0 22px; font: 500 clamp(44px, 5.2vw, 68px)/1.04 var(--serif); letter-spacing: -.022em; color: var(--ink); text-wrap: balance; }
+.post-title .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em .16em; margin: 0 -.04em -.16em; } /* each word rises out of its own line */
+.post-title .w > span { display: inline-block; }
+.post-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 26px; font: 14px/1.3 var(--sans); color: var(--ink-soft); }
+.post-meta .pm { display: inline-flex; align-items: center; gap: 8px; }
+.post-meta svg { width: 15px; height: 15px; fill: none; stroke: var(--brass); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.post-meta time { font-variant-numeric: lining-nums; }
+.post-dek { margin: 0 0 34px; font: clamp(19px, 1.5vw, 22px)/1.55 var(--serif); color: var(--ink-soft); text-wrap: wrap; }
+.post-head .byline { margin: 0; padding: 18px 0; }
+.post-head .byline img { width: 48px; height: 48px; }
+.post-head .by-meta { margin-top: 2px; }
+@media (max-width: 699px) {
+  .land.scene ~ .post-head { padding-top: calc(env(safe-area-inset-top, 0px) + clamp(70px, 10vh, 88px)); }
+  /* the title on one line: sized to the column (it is 9.26 em wide in its serif; 9.7 leaves room for a wider fallback) */
+  .post-title { font-size: min(48px, calc((100vw - 2 * max(16px, env(safe-area-inset-left, 0px))) / 9.7)); margin-bottom: 16px; }
+  .post-meta { font-size: 13px; margin-bottom: 20px; }
+  .post-dek { font-size: 18px; line-height: 1.5; margin-bottom: 26px; }
+  .post-head .byline { padding: 14px 0; }
+  .post-head .byline img { width: 44px; height: 44px; }
+}
+@media (max-width: 359px) { .post-dek { font-size: 17px; } }
+.vp-short .land.scene ~ .post-head { padding-top: calc(env(safe-area-inset-top, 0px) + 80px); }
+
+/* --- the method: rows of period cards ------------------------------------------------------------------------------
+   Steps 1 and 2 are four cards each, side by side in a row that scrolls sideways (the browser's own swipe and snap, so
+   it moves like any carousel on a phone or a trackpad). A card: its globe, the years, a name and a few lines. */
+.after-card { margin-top: 44px; }
+
+/* --- the method: rows of period cards — direction A (carousel study 2026-12-03). Replaces guide.css from
+   "main > section > .pcards" to the end of the period-card rules. --- */
+/* ---- shared by all three directions: the card, the chosen state, the controls, step 2's answers, phones, no script ---- */
+main > section > .pcards { max-width: var(--wide); }
+.pcards { --gap: 20px; display: flex; flex-direction: column; margin-top: 40px; }
+.pc-track { display: flex; gap: var(--gap); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+  scrollbar-width: none; padding: 2px 0 4px; outline: none; }
+.pc-track::-webkit-scrollbar { display: none; }
+.pc-track:focus-visible { outline: 2px solid var(--brass); outline-offset: 4px; border-radius: 12px; }
+/* a card: its globe, the years, a name and a few lines. Its edge is a 1 px rule drawn inside a 2 px border, so the
+   chosen card's 2 px brass edge moves nothing */
+.pc { scroll-snap-align: start; display: flex; flex-direction: column; min-width: 0; padding: 26px 26px 24px;
+  background: var(--card); border: 2px solid transparent; outline: 1px solid var(--paper-3); outline-offset: -2px; border-radius: 10px;
+  transition: border-color .15s, background-color .15s, outline-color .15s; }
+.pc-globe { position: relative; width: min(216px, 100%); aspect-ratio: 1; margin: 0 auto 22px; }
+.pc-globe canvas, .pc-mini canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pc-yrs { margin: 0 0 6px; font: 600 12px/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); font-variant-numeric: lining-nums tabular-nums; }
+.pc-name { margin: 0 0 10px; font: 500 26px/1.15 var(--serif); letter-spacing: -.005em; text-wrap: balance; }
+/* the war era's film (guide.js): two canvases fading, the year on a paper tag at the globe's foot, the sentence in step */
+.pc-globe canvas { transition: opacity .9s ease; }
+.pc-globe canvas.top { z-index: 1; }
+.pc-when { position: absolute; z-index: 2; left: 50%; bottom: -9px; width: 58px; height: 24px; margin-left: -29px; border: 1px solid var(--brass); border-radius: 999px; background: var(--card); }
+.pc-when b { position: absolute; inset: 0; font: 600 13px/22px var(--sans); text-align: center; font-variant-numeric: lining-nums tabular-nums; opacity: 0; transition: opacity .45s ease; }
+.pc-when b.on { opacity: 1; transition-delay: .3s; }
+.pc-s { transition: color .7s ease; }
+.has-film .pc-s { color: #75736c; }
+.has-film .pc-s.on { color: var(--ink); }
+.pc-text { flex: 1; margin: 0 0 22px; font: 16.5px/1.5 var(--serif); color: var(--ink-soft); }
+.pc-pick { height: 48px; border-radius: 6px; border: 1px solid var(--paper-3); background: none; color: var(--ink); cursor: pointer;
+  font: 500 17px var(--serif); letter-spacing: .01em; transition: background-color .15s, border-color .15s, color .15s, transform .1s; }
+.pc-pick:hover { border-color: var(--ink); }
+.pc-pick:active { transform: scale(.98); }
+/* the chosen card (and in step 2 the question for it): a 2 px brass edge, a flat warmer paper; the button inked */
+.pc.is-mine, .has-for .pc.is-for { border-color: var(--brass); outline-color: transparent; background-color: #fbf3e2; }
+.pc.is-mine .pc-pick { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.pc.is-mine .pc-pick::before { content: '✓'; margin-right: 9px; color: var(--brass); }
+
+/* the controls, one line under the row: the dots on the left, ‹ › together on the right */
+.pc-nav { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 14px 0 0; }
+.still .pc-nav { display: none; }
+.pc-dots { display: flex; margin-left: -8px; }
+.pc-dots button { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.pc-dots button::before { content: ''; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--ink-soft); transition: background-color .15s, border-color .15s; }
+.pc-dots button.now::before { background: var(--ink); border-color: var(--ink); }
+.pc-dots button.mine::before { border-color: var(--brass); }
+.pc-dots button.now.mine::before { background: var(--brass); }
+.pc-arrows { display: flex; gap: 8px; }
+.pc-arrow { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.pc-arrow::before { content: ''; grid-area: 1 / 1; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--paper-3); background: var(--card); transition: border-color .15s; }
+.pc-arrow:hover::before { border-color: var(--ink); }
+.pc-arrow:disabled { opacity: .35; cursor: default; }
+.pc-arrow:disabled::before { border-color: var(--paper-3); }
+.pc-arrow svg { grid-area: 1 / 1; position: relative; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pc-arrows { margin-right: -3px; }
+.pc-picked { margin: 16px 0 0; min-height: 1.5em; font: 16px/1.5 var(--sans); color: var(--ink-soft); }
+.pc-nav + .pc-picked { margin-top: 8px; }
+.pc-picked b { font-weight: 600; color: var(--ink); }
+.pc-picked a, .pc-result a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--brass); }
+.pc-picked a:hover, .pc-result a:hover { color: var(--brass); }
+
+/* step 2: the question over two small globes; the answer under them */
+.pc-q .pc-name { font-size: 23px; min-height: 2.3em; margin-bottom: 14px; }
+.pc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pc-ans { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 12px 6px 10px; cursor: pointer;
+  border: 1px solid transparent; border-radius: 8px; background: none; color: var(--ink); transition: border-color .15s, background-color .15s, opacity .2s; }
+.pc-ans:hover { border-color: var(--paper-3); }
+.pc-mini { position: relative; display: block; width: 100%; max-width: 136px; aspect-ratio: 1; margin-bottom: 10px; }
+.pc-ans b { font: 600 16.5px/1.3 var(--serif); }
+.pc-ans > span:last-child { font: 13.5px/1.4 var(--sans); color: var(--ink-soft); }
+.pc-ans.on { border-color: var(--brass); background-color: #f8ecd2; }
+.pc-ans.off { opacity: .45; }
+.pc-tick { position: absolute; right: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--brass); display: grid; place-items: center;
+  opacity: 0; transform: scale(.6); transition: opacity .2s, transform .25s cubic-bezier(.2,.7,.2,1); }
+.pc-tick svg { width: 14px; height: 14px; fill: none; stroke: var(--card); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pc-ans.on .pc-tick { opacity: 1; transform: none; }
+.pc-result { margin: 16px 0 0; min-height: 4.6em; font: 15px/1.5 var(--sans); color: var(--ink-soft); }
+.pc-result .y { display: block; margin: 2px 0 4px; font: 500 28px/1.15 var(--serif); color: var(--brass); font-variant-numeric: lining-nums; }
+
+/* phones: a contained row. It starts on the text's 16 px edge and the next card peeks in by about 44 px; snapping
+   stops at every card */
+@media (max-width: 699px) {
+  .pcards { --gap: 16px; margin-top: 30px; } /* the gap as wide as the gutter: the card before is wholly out of view */
+  .pc-track { margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px));
+    scroll-padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+  .pc { flex: 0 0 clamp(248px, 100vw - 72px, 330px); scroll-snap-stop: always; padding: 22px 16px 18px; }
+  .pc-globe { margin-bottom: 18px; }
+  .pc-name { font-size: 25px; }
+  .pc-q .pc-name { font-size: 22px; }
+  .pc-text { font-size: 16px; }
+  .after-card { margin-top: 36px; }
+}
+@media (max-width: 359px) { .pc-q .pc-name { font-size: 20px; } .pc-ans b { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .pc, .pc-ans, .pc-tick, .pc-pick, .pc-arrow::before, .pc-dots button::before { transition: none; } }
+.no-js .pc-globe, .no-js .pc-pick, .no-js .pc-nav, .no-js .pc-picked, .no-js .pc-mini, .no-js .pc-result { display: none; }
+.no-js .pc-ans { cursor: default; }
+
+/* ---- direction A, "Contained shelf": the row stays inside the 920 plate and is clipped hard at its edges. On a laptop
+   two cards and part of a third show (the cut card says "more"); upright iPads one and a half; phones one and a peek.
+   guide.js gives the row a dot for each place it can rest (three on a laptop, four on a phone) ---- */
+@media (min-width: 700px) {
+  .pcards { margin-top: 44px; }
+  .pc { flex: 0 0 calc((100% - 2 * var(--gap)) / 2.4); scroll-snap-stop: always; padding: 28px 28px 24px; }
+  .pc-globe { width: min(232px, 100%); margin-bottom: 24px; }
+  .pc-name { font-size: 27px; }
+  .pc-text { font-size: 17px; line-height: 1.55; }
+  .pc-q .pc-name { font-size: 24px; }
+  .pc-nav { margin-top: 16px; }
+}
+@media (min-width: 700px) and (max-width: 999px) { .pc { flex-basis: calc((100% - var(--gap)) / 1.55); } }
+
+/* the row's edges: where more cards wait, the cards fade softly into the page (the owner's choice, 2026-12-03); the fade
+   leaves an edge as the row arrives at its start or end. --fl/--fr are animatable lengths, so the fades glide */
+@property --fl { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fr { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.js .pc-track { --fl: 0px; --fr: 0px; transition: --fl .35s ease, --fr .35s ease;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%);
+          mask-image: linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
+/* from 700 px the row reaches --fw (up to 64 px, never past the screen; guide.js) beyond the column on each side and the
+   fades live there, so a card at rest is never faded; on the right the fade also softens the card cut by the column */
+@media (min-width: 700px) {
+  .js .pcards:not(.still) .pc-track { margin-inline: calc(-1 * var(--fw, 0px)); padding-inline: var(--fw, 0px); scroll-padding-inline: var(--fw, 0px); }
+  .js .pcards:not(.still):not(.at-start) .pc-track { --fl: var(--fw, 0px); }
+  .js .pcards:not(.still):not(.at-end) .pc-track { --fr: calc(var(--fw, 0px) + 72px); }
+}
+@media (max-width: 699px) { /* phones: the row already runs to the screen edges; the fades cover the 16 px margin and the peek */
+  .js .pcards:not(.still):not(.at-start) .pc-track { --fl: max(16px, env(safe-area-inset-left, 0px)); }
+  .js .pcards:not(.still):not(.at-end) .pc-track { --fr: 44px; }
+}
+/* phones (owner, 2026-12-03): a card between others rests in the middle, so a piece of its neighbour shows on BOTH
+   sides; the first rests on the left edge, the last on the right. The fades then soften only the margin, so both peeks show */
+@media (max-width: 699px) {
+  .pcards { --cw: clamp(248px, 100vw - 72px, 330px); }
+  .pc { flex-basis: var(--cw); scroll-snap-align: center; }
+  .pc:first-child { scroll-snap-align: start; }
+  .pc:last-child { scroll-snap-align: end; }
+  .js .pcards:not(.still):not(.at-start):not(.at-end) .pc-track { --fl: max(16px, env(safe-area-inset-left, 0px)); --fr: max(16px, env(safe-area-inset-right, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { .js .pc-track { transition: none; } }
+/* a mouse can pull the row too (guide.js); while it does, the cards don't snap and the text isn't selected */
+@media (hover: hover) and (pointer: fine) { .pcards:not(.still) .pc-track { cursor: grab; } }
+.pc-track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; -webkit-user-select: none; }
+.pc-track.is-dragging .pc { pointer-events: none; }
+
+/* the controls as one centred group under the cards: ‹ dots › (the owner's choice, 2026-12-03) */
+.pc-nav { justify-content: center; gap: 10px; margin-top: 18px; }
+.pc-arrows { display: contents; }
+.pc-arrow[data-d="-1"] { order: 0; }
+.pc-dots { order: 1; margin: 0 4px; gap: 2px; }
+.pc-arrow[data-d="1"] { order: 2; }
+.pc-arrow { width: 44px; height: 44px; }
+.pc-arrow::before { width: 36px; height: 36px; }
+.pc-dots button::before { width: 7px; height: 7px; }
+.pc-dots button.now::before { transform: scale(1.15); }
+@media (max-width: 699px) { .pc-nav { margin-top: 14px; } }
+.pc-picked { text-align: center; }
+
+/* ?v=2 (a test, 2026-12-03): no button; a tap on the card chooses it. The chosen card keeps the brass edge and wears a
+   small brass tag in its top corner; a card you can choose answers the pointer with a darker hairline */
+.js .pc-pick { display: none; }
+.js #pc1 .pc { position: relative; cursor: pointer; }
+.js #pc1 .pc-text { margin-bottom: 0; }
+.js #pc1 .pc:hover:not(.is-mine) { outline-color: var(--border); }
+.js #pc1 .pc:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+.js #pc1 .pc:active:not(.is-mine) { background-color: #fbf3e2; }
+.pc-tag { position: absolute; top: 14px; left: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px 6px 8px;
+  border-radius: 999px; background: var(--brass); color: var(--card); font: 600 10.5px/1 var(--sans); letter-spacing: .13em; text-transform: uppercase;
+  opacity: 0; transform: translateY(-3px) scale(.94); transition: opacity .2s, transform .28s cubic-bezier(.2,.7,.2,1); pointer-events: none; }
+.pc-tag svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pc.is-mine .pc-tag { opacity: 1; transform: none; }
+.js .pc-picked { font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .pc-tag { transition: none; } }
+/* the tag sits on the card's top edge, centred, like a label set into the brass border (it covers nothing) */
+.js #pc1 .pc-track { padding-top: 14px; }
+.pc-tag { top: -11px; left: 50%; transform: translate(-50%, 4px) scale(.94); outline: 3px solid var(--paper); }
+.pc.is-mine .pc-tag { transform: translate(-50%, 0); }
+/* ?v=2: one lit dot only (brass): in step 1 your chosen card, in step 2 the card you are at; the rest are plain rings */
+.js .pc-dots button::before { border-color: var(--border); background: none; transform: none; transition: background-color .2s, border-color .2s, transform .25s cubic-bezier(.2,.7,.2,1); }
+.js .pc-dots button:hover::before { border-color: var(--ink-soft); }
+.js .pc-dots button.now::before { background: var(--brass); border-color: var(--brass); transform: scale(1.3); }
+
+/* --- step 2: one question card, the quick test's plate (2026-12-03). Your period's question, where to look, Yes / No /
+   Not sure; beside it a globe showing what an answer looks like; under a rule the window, then rows like the result
+   screen's. The card follows the Germany chosen in step 1 ------------------------------------------------------------- */
+main > section > .q2 { max-width: var(--wide); }
+.q2 { margin-top: 40px; padding: 40px 48px 30px; background: var(--card); border: 1px solid var(--paper-3); border-radius: 8px; }
+.q2-live { display: grid; grid-template-columns: minmax(0, 1fr) 264px; gap: 8px 48px; align-items: start; transition: opacity .2s ease; }
+.q2.out .q2-live { opacity: 0; }
+.q2 .t-title { min-height: 0; margin-bottom: 12px; }
+.q2-look { margin: 0 0 26px; max-width: 31em; font: 17px/1.55 var(--serif); color: var(--ink-soft); }
+.q2 .yesno { max-width: 400px; }
+.q2 .unsure.is-on { color: var(--ink); border-bottom-color: var(--brass); }
+.q2-fig { margin: 0; }
+.q2-lens { width: 264px; height: 264px; }
+.q2 .lens-cap { margin-top: 10px; font-size: 14px; }
+.q2-read { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 32px;
+  margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--paper-3); }
+.q2-read .btn-begin[hidden] { display: none; }
+.q2-chart { grid-column: 1 / -1; margin-top: 14px; }
+.q2-fallback { display: none; }
+@media (max-width: 860px) {
+  .q2 { padding: 32px; }
+  .q2-live { grid-template-columns: minmax(0, 1fr); }
+  .q2-fig { justify-self: center; margin-top: 22px; }
+  .q2-read { margin-top: 20px; }
+}
+@media (max-width: 699px) { /* phones: a card inside the page's margins, as step 1's cards (their padding, radius and hairline) */
+  .q2 { margin-top: 30px; padding: 22px 16px 18px; border-radius: 10px; }
+  .q2-lens { width: 232px; height: 232px; }
+  .q2-look { font-size: 16.5px; margin-bottom: 22px; }
+  .q2 .yesno { max-width: none; }
+  .q2-read .btn-begin { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .q2-live { transition: none; } }
+.no-js .q2-live { display: none; }
+.no-js .q2-fallback { display: block; list-style: none; margin: 0; padding: 0; }
+.no-js .q2-fallback li { padding: 12px 0; border-bottom: 1px solid var(--paper-3); font: 17px/1.5 var(--serif); color: var(--ink-soft); }
+.no-js .q2-fallback li:last-child { border-bottom: 0; }
+.no-js .q2-fallback b { color: var(--ink); font-weight: 600; }
+/* step 2 without its lower half (owner, 2026-12-03): just the question and the globe; the answer's window shows under
+   the card, as step 1's does */
+.q2 { padding-bottom: 36px; }
+@media (max-width: 699px) { .q2 { padding-bottom: 18px; } }
+.q2-live { align-items: center; }
+#q2-picked { margin-top: 16px; }
+@media (max-width: 860px) { .q2-fig { margin-top: 26px; } }
+/* step 2's two answers, named for what the globe shows (owner's words, 2026-12-03): equal paper buttons, a name and a
+   small italic line; the chosen one inked with a tick, the other dimmed */
+.q2-opts { max-width: 440px; }
+.q2-opt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 66px; padding: 10px 12px;
+  border: 1px solid var(--paper-3); border-radius: 6px; background: var(--card); color: var(--ink); cursor: pointer; text-align: center;
+  transition: background-color .15s, border-color .15s, color .15s, opacity .2s, transform .1s; }
+.q2-opt:hover { border-color: var(--ink); }
+.q2-opt:active { transform: scale(.98); }
+.q2-lab { font: 500 19px/1.2 var(--serif); }
+.q2-sub { font: italic 13.5px/1.3 var(--serif); color: var(--ink-soft); }
+.q2-opt.is-on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.q2-opt.is-on .q2-sub { color: var(--paper-3); }
+.q2-opt.is-on .q2-lab::before { content: '✓'; margin-right: 8px; color: var(--brass); }
+.q2-opt.is-off { opacity: .5; }
+.q2 .lens-cap { font-size: 15px; }
+@media (max-width: 699px) { .q2-opts { max-width: none; } .q2-lab { font-size: 18px; } .q2-sub { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .q2-opt { transition: none; } }
+/* the answers as Yes / No again (owner, 2026-12-03): the first inked like Yes, the second paper like No; the chosen one
+   gets the tick (the second one inks its border), the other dims. The optional small line is tiny */
+.q2-opt { min-height: 56px; padding: 8px 12px; }
+.q2-opt:first-child { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.q2-opt:first-child:hover { background: var(--ocean); border-color: var(--ocean); }
+.q2-opt:first-child .q2-sub { color: var(--paper-3); }
+.q2-opt.is-on:not(:first-child) { background: var(--card); color: var(--ink); border-color: var(--ink); }
+.q2-opt.is-on:not(:first-child) .q2-sub { color: var(--ink-soft); }
+.q2-sub { font-size: 11.5px; letter-spacing: .01em; }
+@media (max-width: 699px) { .q2-sub { font-size: 11.5px; } }
+@media (min-width: 700px) { .q2 .q2-opts { max-width: 480px; } } /* room for "✓ Separate countries" on one line */
+
+/* --- step 2 on phones and upright iPads (2026-12-03): the two worlds side by side instead of one globe beside the text.
+   Upright iPads: each world above its own answer button (the same two columns); a tap on a world answers too, the chosen
+   world wears a brass tick and the other dims with its button ------------------------------------------------------- */
+.q2-duo, .q2-wl { display: none; }
+.q2-cap > span { display: block; }
+@media (max-width: 860px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .q2-fig { display: none; }
+  .q2-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0 14px; }
+  .q2-world { display: block; width: 100%; margin: 0; padding: 0; min-width: 0; border: 0; background: none; font: inherit; color: inherit; text-align: center;
+    cursor: pointer; transition: opacity .25s ease; -webkit-tap-highlight-color: transparent; }
+  .q2-mini { position: relative; display: block; width: 100%; max-width: 220px; aspect-ratio: 1; margin: 0 auto; }
+  .q2-mini canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .q2-cap { display: block; margin-top: 8px; font: italic 15px/1.3 var(--serif); color: var(--ink-soft); font-variant-numeric: lining-nums; }
+  .q2-world.is-off { opacity: .4; }
+  .q2-world.is-on .q2-cap { color: var(--ink); }
+  .q2-badge { position: absolute; right: 2%; top: 2%; width: 28px; height: 28px; border-radius: 50%; background: var(--brass); display: grid; place-items: center;
+    outline: 3px solid var(--card); opacity: 0; transform: scale(.6); transition: opacity .2s, transform .28s cubic-bezier(.2,.7,.2,1); }
+  .q2-badge svg { width: 15px; height: 15px; fill: none; stroke: var(--card); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .q2-world.is-on .q2-badge { opacity: 1; transform: none; }
+  .q2 .q2-opts { max-width: none; }
+}
+
+/* --- step 2 on phones (owner's pick 2026-12-03, direction C): a card inside the margins like step 1's; the question, then
+   where to look and why in one smaller paragraph, a hairline, and the two worlds as the answers: small cards like
+   step 1's (a globe, the answer, its years), chosen with the same brass edge. Upright, and on its side (text left,
+   worlds right). Laptops and upright iPads stay as above --------------------------------------------------------------- */
+@media (max-width: 699px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .q2 .t-count { margin-bottom: 8px; }
+  .q2 .t-title { font-size: 24px; line-height: 1.2; margin-bottom: 8px; }
+  .q2-look { margin: 0; font-size: 15px; line-height: 1.5; }
+  .q2-pick { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--paper-3); }
+  .q2-opts { display: none; } /* the worlds answer (guide.js gives them the keys and the readers) */
+  .q2-duo { gap: 10px; margin: 0; }
+  .q2-world { container-type: inline-size; padding: 12px 8px; background: var(--card); border: 2px solid transparent; outline: 1px solid var(--paper-3); outline-offset: -2px; border-radius: 10px;
+    transition: border-color .15s, background-color .15s, outline-color .15s, opacity .25s ease; }
+  .q2-world:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+  .q2-world:active:not(.is-on) { background-color: #fbf3e2; }
+  .q2-world.is-on { border-color: var(--brass); outline-color: transparent; background-color: #fbf3e2; }
+  .q2-world.is-off { opacity: .45; }
+  .q2-badge { right: 0; top: 0; }
+  /* the answer always on one line (so both globes stand level): its size follows the card, at most 16 px; "Separate
+     countries", the longest, is 8.2 em. The years under it a step smaller */
+  .q2-cap { --wl: min(16px, 11.6cqi); font-size: calc(var(--wl) * .82); }
+  .q2-wl { display: block; margin-bottom: 1px; font: 500 var(--wl)/1.25 var(--serif); color: var(--ink); white-space: nowrap; }
+}
+@media (hover: hover) and (pointer: fine) and (max-width: 699px) { .q2-world:hover:not(.is-on) { outline-color: var(--border); } }
+@media (max-width: 359px) { .q2 .t-title { font-size: 22px; } }
+/* a phone on its side: the question and its paragraph left, the two worlds right (no hairline: the columns part them) */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .q2 { padding: 18px 24px; border-radius: 10px; }
+  .q2-q { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); column-gap: 32px; align-items: start; }
+  .q2-pick { margin: 0; padding: 0; border: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .q2-world, .q2-badge { transition: none; } }
+
+/* --- the method overview: three quiet ruled rows straight out of the story (direction C) --------------------------------
+   No heading block of its own (a hidden h2 for the outline): a big brass numeral, the step's name, its one line, and a
+   small picture of what the step does. The rows link to the steps; hover inks the line, as in the contents. */
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+main > section#method { margin-top: 40px; }
+main > section#method[id]:not(.land)::before { content: none; } /* (as specific as the rule that sets the mark) */
+.m-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--paper-3); counter-reset: none; }
+.m-rows a { display: grid; grid-template-columns: 56px minmax(0, 1fr) 64px; column-gap: 20px; align-items: center; padding: 22px 0 21px;
+  border-bottom: 1px solid var(--paper-3); text-decoration: none; color: var(--ink-soft); transition: color .15s; }
+.m-rows a:hover { color: var(--ink); }
+.m-n { align-self: start; font: 400 52px/.86 var(--serif); color: var(--brass); font-variant-numeric: lining-nums; text-align: left; }
+.m-t { display: block; font: 16px/1.45 var(--serif); } /* 16px: line 3 fits one line on wide screens (17px needs 574 of 556) */
+.m-t b { display: block; margin-bottom: 3px; font: 500 23px/1.2 var(--serif); color: var(--ink); }
+.m-th { display: block; width: 64px; height: 48px; }
+.m-th svg { display: block; width: 100%; height: 100%; fill: none; stroke-linecap: round; }
+.m-globe { width: 56px; height: 56px; margin: -4px auto; }
+.m-globe canvas { display: block; width: 100%; height: 100%; }
+.no-js .m-globe { border: 1px solid var(--paper-3); border-radius: 50%; } /* without a script: an empty ring, not a box */
+.m-bar { stroke: var(--border); stroke-width: 1; }
+.m-fill { fill: rgba(176, 138, 62, .55); stroke: none; }
+.m-cut { stroke: var(--ink); stroke-width: 1.4; }
+.m-rule { stroke: var(--border); stroke-width: 1; }
+.m-win { stroke: var(--brass); stroke-width: 1.5; fill: rgba(176, 138, 62, .16); }
+p.m-end { margin: 28px 0 0; } /* the overview's closing sentence, in the story's body style */
+.m-rows a:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+/* wide screens: the numerals hang in the margin like the tips' numbers, so the names and lines keep the story's left edge
+   (and the text gets the room to say each line in one or two even lines) */
+@media (min-width: 761px) {
+  .m-rows a { position: relative; grid-template-columns: minmax(0, 1fr) 64px; }
+  .m-n { position: absolute; left: -76px; top: 21px; width: 52px; text-align: right; }
+}
+@media (max-width: 699px) {
+  main > section#method { margin-top: 30px; }
+  .m-rows a { grid-template-columns: 38px minmax(0, 1fr) 48px; column-gap: 14px; padding: 18px 0 17px; }
+  .m-n { font-size: 40px; }
+  .m-t b { font-size: 20px; }
+  .m-th { width: 48px; height: 36px; }
+  .m-globe { width: 44px; height: 44px; margin: -4px auto; }
+  p.m-end { margin-top: 22px; }
+}
+@media (max-width: 359px) {
+  .m-rows a { grid-template-columns: 32px minmax(0, 1fr) 40px; column-gap: 12px; }
+  .m-n { font-size: 34px; }
+  .m-t { font-size: 15px; }
+  .m-t b { font-size: 19px; }
+  .m-th { width: 40px; height: 30px; }
+  .m-globe { width: 38px; height: 38px; }
+}
+
+/* --- step 2's words (2026-12-22): the intro names the reader's own Germany and years ------------------------------- */
+p.lead-in + p.lead-in { margin-top: .9em; }
+.no-js .q2-see { display: none; }
+
+/* --- step 3: five changes on a line, one question at a time (2026-12-22) ------------------------------------------------
+   Step 2's plate. On top the period as a line: its first and last year, and between them the five changes, each by
+   its name and year; the brass stretch is where the reader's globe still fits. Under it the
+   question, and the two worlds as its answers: small cards like step 1's, chosen with the same brass edge. At the end the
+   same places hold the result: the years, and the two changes the globe lies between --------------------------------- */
+main > section > .q3 { max-width: var(--wide); }
+.q3 { --end: 58px; padding: 34px 48px 36px; }
+.no-js .q3-live { display: none; }
+/* the line: every change its year above and its name below, the ends the period's own years */
+.q3-line { --y: 34px; --x0: calc(var(--end) / 2 + 24px); position: relative; display: flex; height: 76px; margin: 0 -14px; }
+.q3-rail { position: absolute; inset: var(--y) 0 auto; }
+.q3-rail::before { content: ''; position: absolute; left: var(--x0); right: var(--x0); top: -.5px; height: 1px; background: var(--border); opacity: .6; }
+.q3-rail i { position: absolute; top: -1.5px; height: 3px; border-radius: 2px; background: var(--brass); transition: left .6s cubic-bezier(.3,.7,.2,1), right .6s cubic-bezier(.3,.7,.2,1); }
+.q3-end { flex: 0 0 var(--end); height: calc(var(--y) * 2); display: grid; place-items: center; font: 14px/1 var(--sans); font-variant-numeric: lining-nums; color: var(--ink-soft); transition: opacity .3s; }
+.q3-end.is-off { opacity: .5; }
+.q3-stop { position: relative; flex: 1 1 0; min-width: 0; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; text-align: center; color: var(--ink); }
+.q3-yr, .q3-stop b { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; transition: opacity .3s, color .3s; }
+.q3-yr { bottom: calc(100% - var(--y) + 15px); font: 13px/1.2 var(--sans); font-variant-numeric: lining-nums; color: var(--ink-soft); }
+.q3-stop b { top: calc(var(--y) + 15px); font: 500 17px/1.2 var(--serif); }
+.q3-dot { position: absolute; left: 50%; top: var(--y); width: 11px; height: 11px; border: 2px solid var(--brass); border-radius: 50%; background: var(--card); box-shadow: 0 0 0 3px var(--card); transform: translate(-50%, -50%); display: grid; place-items: center; transition: width .25s, height .25s, background-color .25s, border-color .25s; }
+.q3-dot svg { width: 13px; height: 13px; flex: none; fill: none; stroke: var(--card); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .2s; }
+.q3-stop.is-now .q3-dot { width: 17px; height: 17px; border-width: 5px; }
+.q3-stop.is-now b, .q3-stop.is-now .q3-yr { font-weight: 600; color: var(--ink); }
+.q3-stop.is-known .q3-dot { width: 20px; height: 20px; border-width: 2px; background: var(--brass); } .q3-stop.is-known .q3-dot svg { opacity: 1; }
+.q3-stop.is-past .q3-dot { background: var(--brass); }
+.q3-stop.is-off:not(.is-now) .q3-dot { border-color: var(--border); }
+.q3-stop.is-off:not(.is-now, .is-edge) b, .q3-stop.is-off:not(.is-now, .is-edge) .q3-yr { opacity: .5; }
+/* found: the stretch between the two years stays, a full dot at each end of it; everything outside steps back */
+.is-found :is(.is-known, .is-edge) .q3-dot { width: 13px; height: 13px; background: var(--brass); border-color: var(--brass) !important; } .is-found .q3-dot svg { opacity: 0 !important; }
+.is-found :is(.is-known, .is-edge) :is(b, .q3-yr), .is-found .q3-end:not(.is-off) { font-weight: 600; color: var(--ink); }
+.is-found :is(.is-past, .is-off:not(.is-edge)) :is(b, .q3-yr, .q3-dot), .is-found .q3-end.is-off { opacity: .45 !important; }
+.q3.is-done .q2-look { color: var(--ink); } /* the result reads as body text */
+.q3-yay { display: block; margin-top: .7em; color: var(--ink); font-weight: 500; }
+.q3-stop:focus-visible { outline: 0; } .q3-stop:focus-visible .q3-dot { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .q3-stop:hover b { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 1px; text-underline-offset: 4px; } }
+.q3-body { display: grid; grid-template-columns: minmax(0, 1fr) 440px; grid-template-rows: auto 1fr; gap: 0 44px; margin-top: 26px; padding-top: 30px; border-top: 1px solid var(--paper-3); transition: opacity .2s ease; }
+.q3.out .q3-body { opacity: 0; }
+.q3-k { margin: 0 0 10px; font: 600 12px/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+.q3 .t-title { font-size: 29px; } .q2 .t-title:focus { outline: 0; }
+.q3 .q2-look { margin: 0; }
+.q3-head { align-self: end; }
+.q3-foot { grid-column: 1; } .q3-foot .unsure { margin-top: 20px; font-size: 15px; }
+.q3 [hidden] { display: none; }
+.q3-duo { grid-column: 2; grid-row: 1 / 3; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-self: center; }
+.q3-world { min-width: 0; padding: 18px 12px 16px; border: 2px solid transparent; outline: 1px solid var(--paper-3); outline-offset: -2px; border-radius: 10px; background: var(--card); color: var(--ink); text-align: center; cursor: pointer;
+  container-type: inline-size; transition: border-color .15s, background-color .15s, outline-color .15s, opacity .25s ease; }
+.q3-mini { position: relative; display: block; width: 100%; max-width: 220px; aspect-ratio: 1; margin: 0 auto 12px; }
+.q3-mini canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.q3-wl { display: block; font: 500 min(19px, 10.6cqi)/1.25 var(--serif); white-space: nowrap; }
+.q3-when { display: block; margin-top: 2px; font: italic 14px/1.3 var(--serif); font-variant-numeric: lining-nums; color: var(--ink-soft); }
+.q3-world.is-on { border-color: var(--brass); outline-color: transparent; background: #fbf3e2; }
+.q3-world.is-off { opacity: .45; }
+.q3-world:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .q3-world:enabled:hover:not(.is-on) { outline-color: var(--border); background: #fdf7ea; } }
+.q3-world:enabled:active { background: #fbf3e2; }
+.q3-badge { position: absolute; right: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--brass); display: grid; place-items: center; outline: 3px solid var(--card); opacity: 0; transform: scale(.6); transition: opacity .2s, transform .28s cubic-bezier(.2,.7,.2,1); }
+.q3-badge svg { width: 15px; height: 15px; fill: none; stroke: var(--card); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.q3-world.is-on .q3-badge { opacity: 1; transform: none; }
+/* the result: the years large, its two proofs beside it (no longer buttons) */
+.q3.is-done .t-title { font-size: 46px; line-height: 1.1; font-variant-numeric: lining-nums; }
+.q3.is-done .q3-world { cursor: default; outline-color: transparent; }
+.q3-mini.is-ring canvas { display: none; }
+.q3-mini.is-ring::after { content: attr(data-ring); position: absolute; inset: 1px; border: 1.5px dashed var(--border); border-radius: 50%; display: grid; place-items: center; font: 500 min(28px, 15cqi)/1 var(--serif); font-variant-numeric: lining-nums; color: var(--border); }
+#q3-picked { margin-top: 16px; min-height: 1.5em; }
+#q3-intro a { text-decoration-color: var(--brass); text-underline-offset: .18em; }
+@media (max-width: 860px) { /* upright iPads and phones: the question, then its two worlds, then the way past it */
+  .q3 { padding: 28px 32px 28px; }
+  .q3-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .q3-head { align-self: start; }
+  .q3-duo { grid-column: 1; grid-row: auto; margin-top: 22px; align-self: start; }
+  .q3-foot { text-align: center; }
+}
+@media (max-width: 699px) {
+  .q3 { --end: 34px; padding: 18px 16px 18px; }
+  /* the years alone: the question under the line names its country */
+  .q3-line { --y: 30px; --x0: var(--end); height: 48px; margin: 0 -6px; } .q3-stop b { display: none; }
+  .q3-end { font-size: 12px; } .q3-yr { font-size: 12.5px; bottom: calc(100% - var(--y) + 13px); }
+  .q3-body { margin-top: 12px; padding-top: 18px; }
+  .q3-k { font-size: 11px; margin-bottom: 8px; }
+  .q3 .t-title { font-size: 24px; } .q3.is-done .t-title { font-size: 36px; }
+  .q3-duo { gap: 10px; margin-top: 16px; }
+  .q3-world { padding: 12px 8px 11px; } .q3-mini { margin-bottom: 8px; } .q3-wl { font-size: min(16px, 11cqi); } .q3-when { font-size: 13px; }
+  .q3-foot .unsure { margin-top: 14px; }
+}
+@media (max-width: 359px) { .q3 { --end: 30px; } .q3-yr, .q3-end { font-size: 11.5px; } .q3 .t-title { font-size: 22px; } }
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 700px) and (max-width: 960px) { /* a phone on its side */
+  .q3 { padding: 16px 24px 18px; }
+  .q3-body { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); grid-template-rows: auto 1fr; gap: 0 28px; margin-top: 12px; padding-top: 16px; }
+  .q3-duo { grid-column: 2; grid-row: 1 / 3; margin: 0; } .q3-foot { text-align: left; } .q3 .t-title { font-size: 24px; } .q3-world { padding: 12px 8px; } .q3-wl { font-size: min(16px, 11cqi); }
+}
+@media (prefers-reduced-motion: reduce) { .q3-body, .q3-rail i, .q3 .q3-stop *, .q3-world, .q3-badge, .q3-end { transition: none; } }
+
+/* --- the flowchart (flowchart.js, 2026-12-22): one hand-drawn sheet on the guide's card ------------------------------- */
+@font-face { font-family: 'Patrick Hand'; src: url('patrick-hand.woff2') format('woff2'); font-display: swap; } /* SIL Open Font Licence: patrick-hand-LICENSE.txt */
+.q3-after { margin-top: 34px; }
+.q3-after a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 1px; text-underline-offset: 3px; } .q3-after a:hover { color: var(--brass); }
+.q3-after b { font-weight: 600; }
+/* the sheet on its card and under it the switch and Share on a row (laptops: above it). Always whole in the window: as wide as fits, unless the height
+   under the header is what runs out (--fcr: the sheet's own shape, width / height); on laptops a little smaller than that, so it is easy to centre */
+#flowchart { --fcr: 1278 / 1198; --fcp: clamp(6px, 1.4vw, 22px); --fcb: 40px; --vh: 100vh; --fch: calc(var(--vh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 54px - 20px);
+  --fcw: min(1900px, 100vw - 2 * clamp(8px, 2vw, 32px), (var(--fch) - 2 * var(--fcp) - var(--fcb)) * var(--fcr) + 2 * var(--fcp));
+  box-sizing: border-box; width: var(--fcw); max-width: none; margin: 48px calc(50% - var(--fcw) / 2) 0; scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 60px); }
+@supports (height: 100svh) { #flowchart { --vh: 100svh; } }
+.fc { box-sizing: content-box; margin: 0; padding: calc(var(--fcp) - 1px); border: 1px solid var(--paper-3); border-radius: 8px; background: var(--card); }
+#flowchart-wide { display: none; }
+/* the wide sheet: laptops, and phones on their side; iPads, upright phones and narrow windows have the square one */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .js #flowchart { --fcr: 1776 / 937; }
+  .js #flowchart-square { display: none; } .js #flowchart-wide { display: block; }
+}
+/* on its side a phone is too low for the whole sheet at a size one can read: there it is as wide as the screen */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .js #flowchart { --fcw: calc(100vw - 2 * max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))); }
+}
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  .fc-card .fc-bar { order: 0; padding: 0 2px 8px; }
+  .js #flowchart { --fcp: 16px; --fch: calc((var(--vh) - 54px) * .84); scroll-margin-top: calc(54px + (var(--vh) - 54px) * .08); }
+}
+.fc svg { display: block; width: 100%; height: auto; font-family: 'Patrick Hand', 'Bradley Hand', 'Comic Sans MS', cursive; }
+.fc:empty { aspect-ratio: var(--fcr); } .js .fc-card { display: flex; flex-direction: column; } .no-js .fc-card { display: none; }
+.fc-bar { display: flex; align-items: center; order: 1; height: var(--fcb); padding: 8px 2px 0; box-sizing: border-box; }
+.fc-bar button { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0; border: 0; background: none; color: var(--ink-soft); font: 14px/1 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fc-bar button[hidden] { display: none; }
+.fc-bar button::after { content: ''; position: absolute; inset: -6px -8px; } /* a finger's size */
+.fc-bar button:hover { color: var(--ink); }
+.fc-share { margin-left: auto; } .fc-share svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.fc-tgl i { width: 34px; height: 20px; border-radius: 10px; background: var(--paper-3); transition: background-color .2s; }
+.fc-tgl i::before { content: ''; display: block; width: 16px; height: 16px; margin: 2px; border-radius: 50%; background: var(--card); transition: transform .2s cubic-bezier(.2,.7,.2,1); }
+.fc-tgl[aria-checked="true"] i { background: var(--brass); } .fc-tgl[aria-checked="true"] i::before { transform: translateX(14px); }
+/* the route: flowchart.js moves the pen and opens each mark */
+.fc-mark path { stroke: #ecd397; stroke-width: 12; opacity: 0; } .fc-mark .run { stroke-dasharray: 1 2; } .fc-mark .years { stroke: #dfbb6b; stroke-width: 21; }
+.fc-you { opacity: 0; } .fc-pen { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .fc-tgl i, .fc-tgl i::before { transition: none; } }

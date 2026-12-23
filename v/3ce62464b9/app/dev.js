@@ -1,7 +1,7 @@
 // Which address options the app takes. The test switches work only where the app is being built: this computer or a
 // phone on its Wi-Fi (tools/serve.mjs prints those addresses). On the public site they are ignored and dropped from the
 // address bar, so nobody lands on a test screen or opens a game with its year in the link. A friend's links (?g= from a
-// game's score, ?d= a dated globe sent as a game) work everywhere.
+// game's score, ?d= a dated globe sent as a game) and the guide's link to the game (?play) work everywhere.
 //   ?debug             test hooks on window (__game, __help, __current …)
 //   ?preview=…&lang=…  one state's picture, or result@YEAR
 //   ?game[=YEAR]&seed= straight into the game, on that year and those clues

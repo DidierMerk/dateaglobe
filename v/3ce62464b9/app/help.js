@@ -98,7 +98,7 @@ const row = (label, ...vals) => `<li><p class="hi-label">${label}</p><div class=
 const nw = (t) => `<span class="hi-nw">${t}</span>`;
 const INFO = `
   <h2 class="help-title hi-title">Privacy Statement</h2>
-  <p class="ha-text hi-privacy">No accounts, cookies, ads or tracking. Everything runs in your browser: your answers only leave your device in a link you choose to share.</p>
+  <p class="ha-text hi-privacy">No accounts, cookies or ads. Your answers stay in your browser and only leave your device in a link you choose to share. Cloudflare tracks page visits anonymously.</p>
   <ul class="hi-list">
     ${row('Feedback', `<div class="hi-icons"><a class="ha-icon ha-mail" href="#" aria-label="Email">${ico('mail')}</a>${ext('https://didiermerk.github.io/', ico('github'), 'ha-icon', 'GitHub')}${ext('https://www.linkedin.com/in/didier-merk/', ico('linkedin'), 'ha-icon', 'LinkedIn')}${ext('https://x.com/hallometdidier', ico('x'), 'ha-icon', 'X')}</div>`)}
     ${row('Borders', ent(ext('https://icr.ethz.ch/data/cshapes/', 'CShapes 2.0'), `Schvitz et al., ${nw('ETH Zürich')} · ${nw('CC BY-NC 4.0')}`),

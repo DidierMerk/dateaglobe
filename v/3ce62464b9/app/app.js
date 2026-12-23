@@ -195,7 +195,10 @@ const flow = createSetupFlow({
   onGame: () => startGame(),
   // The questions' data has almost always arrived by now; if not, the quiz starts the moment it has
   onDone: ({ from = null, ...choice }) => quizData.then(() => {
-    const go = () => { Object.assign(setup, choice); arrival = staged() ? from : null; start(); };
+    // Side by side, the question's column is shorter than the size step's (the timeline takes its room): the lens
+    // shrinks into it on the first flight's own clock (1400 ms, the same curve) instead of in one frame
+    const lensWas = staged() ? null : document.querySelector('.globe-wrap').getBoundingClientRect();
+    const go = () => { Object.assign(setup, choice); arrival = staged() ? from : null; start(); if (lensWas) globe.lensFrom(lensWas, { ms: 1400 }); };
     // On the stage the desk globe carries over into the first question: no cross-fade
     if (staged()) go(); else transition(go);
   }),
@@ -341,9 +344,11 @@ function renderQuestion({ feature, option } = current, again = null) {
       document.body.classList.add('quiz-arriving');
       setTimeout(() => document.body.classList.remove('quiz-arriving'), 1000);
     } else if (stage) {
-      // One clue to the next: the camera hops (zooming out a little and back in); the same clue stays where it is
-      if (lastCamera !== feature.camera) globe.flyTo(feature.camera, 1100, { mark: false, via: lastCamera ? 'hop' : null });
-    } else globe.flyTo(feature.camera, 1400, { mark: false });
+      // One clue to the next: the camera hops (zooming out a little and back in); the same clue stays where it is.
+      // From the whole earth (a first question with no desk globe to lift off) the hop turns, then dives in
+      if (lastCamera !== feature.camera) globe.flyTo(feature.camera, 1100, { mark: false, via: 'hop' });
+    // From the whole earth (the first question): one turn-and-dive (globe.js hop) instead of turning and zooming apart
+    } else globe.flyTo(feature.camera, 1400, { mark: false, via: lastCamera ? null : 'hop' });
     lastCamera = feature.camera;
   }
 
@@ -1056,6 +1061,11 @@ if (previewYear) {
   if (friend && isCustomCode(code)) { overlaps(); startGame({ custom: code, friend: true }, { instant: true }); }
   else if (friend) badLink();
   else startGame(shared ? { ...shared, friend } : { year: Number(q.get('game')) || null, seed: q.has('seed') ? Number(q.get('seed')) : undefined }, { instant: true });
+} else if (query.has('play')) {
+  // ?play: the guide's links to the game, straight into a new one. The address loses it, so a reload opens the landing
+  query.delete('play');
+  history.replaceState(null, '', location.pathname + (query.size ? `?${query}` : ''));
+  startGame({}, { instant: true });
 } else {
   flow.showLanding();
 }

@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4ecdc">
+  <meta name="color-scheme" content="light">
+  <meta name="format-detection" content="telephone=no">
+  <!-- The page has a script: the parts that need it may show (guide.css hides them while this class is no-js) -->
+  <script>
+    // The opening screen's layout (the app's rule, guide.js keeps it up to date): vp-wide, vp-stacked, vp-short, vp-page, vp-touch
+    (function () {
+      var w = innerWidth, h = innerHeight, short = h <= 500 && w >= h, stacked = !short && (w <= 860 || w / h <= 0.8);
+      var page = stacked && !(h <= 960) && w >= 600;
+      document.documentElement.className = 'js vp-' + (short ? 'short' : stacked ? 'stacked' : 'wide') + (page ? ' vp-page' : '') + (matchMedia('(hover: none)').matches ? ' vp-touch' : '');
+    })();
+  </script>
+  <!-- The guide, a page of its own (no stylesheet or script shared with the app). The source lives in guide/; the
+       published build (tools/dist.mjs) puts it at /how-old-is-my-globe/ and writes in the public address, so the
+       https://dateaglobe.app/ below is a stand-in, as in app/index.html. -->
+  <title>How Old Is My Globe? Date a Globe in 3 Steps</title>
+  <meta name="description" content="Find out how old your globe is from the countries and borders it shows. Use the tool to help you or read the guide to look for clues yourself.">
+  <link rel="canonical" href="https://dateaglobe.app/how-old-is-my-globe/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Date a Globe">
+  <meta property="og:url" content="https://dateaglobe.app/how-old-is-my-globe/">
+  <meta property="og:title" content="How old is my globe?">
+  <meta property="og:description" content="A guide to determining the age of your globe in three steps.">
+  <meta property="og:image" content="https://dateaglobe.app/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="An old globe under the words: Every globe is frozen in the year it was made.">
+  <meta property="article:published_time" content="2026-12-23">
+  <meta property="article:author" content="Didier Merk">
+  <meta name="author" content="Didier Merk">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- For search engines: the article, its questions (the same words as on the page) and where it sits in the site -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://dateaglobe.app/how-old-is-my-globe/#article",
+        "headline": "How old is my globe?",
+        "alternativeHeadline": "How to date an old globe or map",
+        "description": "Find out how old your globe is from the countries and borders it shows. Use the tool to help you or read the guide to look for clues yourself.",
+        "mainEntityOfPage": "https://dateaglobe.app/how-old-is-my-globe/",
+        "url": "https://dateaglobe.app/how-old-is-my-globe/",
+        "inLanguage": "en",
+        "datePublished": "2026-12-23",
+        "dateModified": "2026-12-23",
+        "image": "https://dateaglobe.app/og.png",
+        "author": { "@type": "Person", "name": "Didier Merk", "url": "https://didiermerk.github.io/" },
+        "publisher": { "@type": "Organization", "name": "Date a Globe", "url": "https://dateaglobe.app/", "logo": { "@type": "ImageObject", "url": "https://dateaglobe.app/icons/icon-512.png" } },
+        "about": [ { "@type": "Thing", "name": "Globe" }, { "@type": "Thing", "name": "Map" }, { "@type": "Thing", "name": "Historical geography" } ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://dateaglobe.app/how-old-is-my-globe/#questions",
+        "mainEntity": [
+          {"@type": "Question", "name": "How can I tell how old my globe is?", "acceptedAnswer": {"@type": "Answer", "text": "In short, find the newest change that your globe shows and the oldest names or borders it still uses. If you know when those changes took place, you will know exactly when your globe was made. If you don't like to read, you can use the tool I made, which asks you a series of yes or no questions."}},
+          {"@type": "Question", "name": "Where can I find the date on a globe?", "acceptedAnswer": {"@type": "Answer", "text": "There is not that much space on a globe, I presume if there was one you would have already found it. Otherwise it is very often in the Pacific Ocean, but most globes don't have a date on them."}},
+          {"@type": "Question", "name": "How do I date a Replogle or Cram globe?", "acceptedAnswer": {"@type": "Answer", "text": "It's the same way as any other globe, using this blog works just as well for Replogle or Cram globes. Both brands also made globes for many decades, so knowing the brand does not tell us much about the year it was made in."}},
+          {"@type": "Question", "name": "Does this also work for old maps and atlases?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Maps and atlases show the same names and borders, so every clue on this page works for them too."}},
+          {"@type": "Question", "name": "Is my old globe worth anything?", "acceptedAnswer": {"@type": "Answer", "text": "Probably not. If it looks really luxurious and is in pristine condition, then maybe. To be honest, I wouldn't be able to tell you that well. If you know the age, the maker and have the original stand, you can maybe compare prices on eBay."}},
+          {"@type": "Question", "name": "How precisely can you date a globe?", "acceptedAnswer": {"@type": "Answer", "text": "In most cases to a period between 1 and 3 years. If you use the tool, it combines the information of 229 historic events to narrow it down to sometimes even only a couple of months."}},
+          {"@type": "Question", "name": "My globe shows the U.S.S.R. How old is it?", "acceptedAnswer": {"@type": "Answer", "text": "You can use the cheat sheet above, however the Soviet Union existed from 1922 to 1991, so your globe was most likely made in that period. To narrow it down, look at Germany: one country or two?"}},
+          {"@type": "Question", "name": "Why does my globe show a country that no longer existed?", "acceptedAnswer": {"@type": "Answer", "text": "Globe makers didn't redraw the world immediately when a change happened. Old names and borders could stay in print for a few more years, especially when a change was politically disputed. I would trust the newest change you can find the most; if Upper Volta is named Burkina Faso you know with certainty the globe was made after 1984, for example."}}
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Date a Globe", "item": "https://dateaglobe.app/" },
+          { "@type": "ListItem", "position": 2, "name": "How old is my globe?", "item": "https://dateaglobe.app/how-old-is-my-globe/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- The app's icons (the desk globe), the same files -->
+  <link rel="icon" href="../icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="icon" href="../icons/favicon-96.png" sizes="96x96" type="image/png">
+  <link rel="icon" href="../icons/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../icons/favicon-16.png" sizes="16x16" type="image/png">
+  <link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.json">
+  <meta name="apple-mobile-web-app-title" content="Date a Globe">
+  <link rel="stylesheet" href="../v/3ce62464b9/guide/guide.css">
+</head>
+<body>
+<main>
+  <!-- The opening screen: the app's landing (its words, rolling year and the globe rising from the bottom edge), drawn by
+       guide.js; with this page's title and line. "Read the guide" plays a short scene on it (guide.js "the scene"; the
+       landing itself does not scroll): the words step aside, the globe comes up whole beside "Date a Globe" (the app in a
+       few lines and its two doors), turning, its borders running through the years as the year above it does (the
+       app's help, page 2). Without a script, or with reduced motion, the landing is followed by those lines and doors,
+       in the page's flow. -->
+  <section class="land" id="land">
+    <div class="land-stage" id="land-stage">
+      <canvas class="land-globe" id="land-globe" aria-hidden="true"></canvas>
+      <div class="hero">
+        <a class="hero-brand" href="../"><span class="brand-mark">◍</span> Date a Globe</a>
+        <h1 class="hero-title">How old is my globe?</h1>
+        <p class="hero-sub">This is a guide that helps to determine the age of your world globe, and tells you exactly how old it is. You can also test your historical knowledge and try dating a globe yourself in my new game!</p>
+        <div class="odometer" id="odo" aria-hidden="true"></div>
+        <!-- More below: a paper tag where the app's landing has its buttons (on upright screens midway between the year
+             and the globe's ring, guide.js) -->
+        <a class="more" id="more" href="#post" aria-label="Read the guide"><span class="more-word">Read the guide</span><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1.5v12M1.5 9.5 6 14l4.5-4.5"/></svg></a>
+      </div>
+      <p class="land-when" id="land-when" aria-hidden="true">The world in</p>
+      <!-- the glass under the top bar while reading: text that comes up under the brand blurs away into the paper (guide.css
+           "the glass", guide.js "the header") -->
+      <div class="glass" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+      <!-- the app's top-bar brand: the landing's brand line becomes it as the scene plays (guide.js) -->
+      <a class="land-bar-brand" id="land-bar" href="../" aria-hidden="true" tabindex="-1"><span class="brand-mark">◍</span> Date a Globe</a>
+    </div>
+    <div class="land-next" id="land-next">
+      <h2 class="next-title">Date a Globe</h2>
+      <p class="next-text next-text-a">Date a Globe is a tool that helps you determine how old your globe is; all you need to do is answer a few yes or no questions.</p>
+      <p class="next-text">You can also test your own dating skills by playing my game, where you get a globe and five guesses to determine which year it was made!</p>
+      <div class="next-doors">
+        <a class="btn-begin" href="../">Find out when <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn-paper" href="../?play">Guess a globe's year<span class="hero-new">New</span></a>
+      </div>
+      <p class="next-read"><a class="more" href="#post" id="next-read">Or read the guide<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1.5v12M1.5 9.5 6 14l4.5-4.5"/></svg></a></p>
+    </div>
+  </section>
+  <!-- The blog's own header: where the second scene arrives ("Or read the guide", or a swipe on the second screen), the
+       landing and the second screen folding away above it (guide.js "the second scene"). Without a script or with
+       reduced motion the landing above already carries the title and line, so only the date line and byline show. -->
+  <header class="post-head" id="post">
+    <h2 class="post-title"><span class="w"><span>How</span></span> <span class="w"><span>old</span></span> <span class="w"><span>is</span></span> <span class="w"><span>my</span></span> <span class="w"><span>globe?</span></span></h2>
+    <p class="post-meta"><span class="pm"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg><time datetime="2026-12-23">December 2026</time></span><span class="pm"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/></svg>5 min read</span></p>
+    <p class="post-dek">Every globe is a snapshot of the year it was made. Over the years countries can split, join together or take new names. In this guide I will go through the easiest ways to tell how old your globe, map or atlas is.</p>
+    <div class="byline">
+      <img src="../assets/avatar.jpg" alt="" width="40" height="40">
+      <div><b>Didier Merk</b><span class="by-meta">AI / ML Researcher</span></div>
+    </div>
+  </header>
+
+  <!-- how this guide started: a short personal story in the article's body style (no id: no ◍ mark, not in the contents) -->
+  <section class="story">
+    <p class="body">When I was younger, I had a globe on my nightstand that doubled as a night-light. I used to look at it most evenings before bed, especially intrigued by countries like Samoa, Tonga and other Polynesian islands. To me, these islands perfectly symbolised “the other side of the world”, in the middle of the vast Pacific Ocean.</p>
+    <p class="body">A few weeks ago, while visiting my parents, I found the globe in a box of my old stuff. When inspecting it, I noticed that Germany was still split into an eastern and western part. Similarly, Vietnam was split into a northern and a southern part, and Burkina Faso was labelled <em>Upper Volta</em>.</p>
+    <p class="body">A physical globe can't change its borders or names after it was made, obviously. This makes it a perfect snapshot of the year it was made. All we need now is a way to tell which year that is. Using Wikipedia, Reddit and <a href="https://xkcd.com/1688/" target="_blank" rel="noopener">this XKCD comic</a> I created a database of historical changes that could help you “Date a Globe”. In this guide I will outline a three-step process that narrows down each globe made after 1886 to a period of around 2–3 years.</p>
+  </section>
+
+  <!-- the method: the three steps as quiet ruled rows straight out of the story (no heading of its own on screen; a
+       hidden h2 for the outline), each with a small picture (guide.js "the method overview"); then steps 1 and 2 -->
+  <section class="read" id="method">
+    <h2 class="vh">Three steps to date your globe</h2>
+    <ol class="m-rows">
+      <li><a href="#step-1"><span class="m-n" aria-hidden="true">1</span><span class="m-t"><b>The Germany split</b><span>Turns out, Germany is the perfect way to split the last 140 years.</span></span><span class="m-th m-globe" aria-hidden="true"><canvas></canvas></span></a></li>
+      <li><a href="#step-2"><span class="m-n" aria-hidden="true">2</span><span class="m-t"><b>Find the decade</b><span>Using a single question, we can halve the remaining period.</span></span><span class="m-th" aria-hidden="true"><svg viewBox="0 0 64 48"><rect class="m-fill" x="4.5" y="19.5" width="27.5" height="9"/><rect class="m-bar" x="4.5" y="19.5" width="55" height="9"/><path class="m-cut" d="M32 13v22"/></svg></span></a></li>
+      <li><a href="#step-3"><span class="m-n" aria-hidden="true">3</span><span class="m-t"><b>Play detective</b><span>Specific changes can narrow down the possible period to two or three years.</span></span><span class="m-th" aria-hidden="true"><svg viewBox="0 0 64 48"><path class="m-rule" d="M4 32.5h56M4.5 32.5v-12M10 32.5v-6M15.5 32.5v-6M21 32.5v-6M26.5 32.5v-6M32 32.5v-12M37.5 32.5v-6M43 32.5v-6M48.5 32.5v-6M54 32.5v-6M59.5 32.5v-12"/><rect class="m-win" x="34.5" y="15.5" width="11" height="21"/></svg></span></a></li>
+    </ol>
+    <p class="body m-end">Let's quickly dive into the first step of dating your globe!</p>
+  </section>
+
+  <section class="wide" id="step-1">
+    <div class="read">
+      <p class="kicker">Step 1</p>
+      <h2>The Germany split</h2>
+      <p class="body lead-in">We want to narrow down the years your globe could be from with as few questions as possible. Few countries have changed shape as often as Germany, which makes it the perfect question to start with. The last 140 years divide into four German eras, each, by coincidence, lasting roughly 30 to 40 years. Turn your globe towards central Europe and choose the era that matches it.</p>
+    </div>
+    <div class="pcards" id="pc1">
+      <div class="pc-track" tabindex="0" role="group" aria-label="Germany's four periods: swipe sideways">
+        <article class="pc">
+          <div class="pc-globe"><canvas></canvas></div>
+          <p class="pc-yrs" data-src="germany-borders/empire">1886 – 1920</p>
+          <h3 class="pc-name">German Empire</h3>
+          <p class="pc-text">Germany runs along the Baltic in one piece, all the way into East Prussia. Poland is not on the map, so Germany borders Russia.</p>
+        </article>
+        <article class="pc">
+          <div class="pc-globe"><canvas></canvas></div>
+          <p class="pc-yrs" data-src="germany-borders/weimar germany-borders/occupied">1920 – 1949</p>
+          <h3 class="pc-name">The war era</h3>
+          <p class="pc-text"><span class="pc-s">A small strip of Poland cuts East Prussia off from the rest of Germany.</span> <span class="pc-s" data-src="germany-borders/greater">In 1938 Austria is annexed.</span> <span class="pc-s">Right after the war Germany looks almost like it does today, but the Soviet Union still exists.</span></p>
+        </article>
+        <article class="pc">
+          <div class="pc-globe"><canvas></canvas></div>
+          <p class="pc-yrs" data-src="germany-borders/divided">1949 – 1990</p>
+          <h3 class="pc-name">Two Germanies</h3>
+          <p class="pc-text">West and East Germany lie side by side, with a border right down the middle. Some maps draw it as a faint or dashed line. The capitals are Bonn in the West and Berlin in the East.</p>
+        </article>
+        <article class="pc">
+          <div class="pc-globe"><canvas></canvas></div>
+          <p class="pc-yrs" data-src="germany-borders/reunified">Since 1990</p>
+          <h3 class="pc-name">Reunified Germany</h3>
+          <p class="pc-text">One compact Germany, smaller than the old empire. The border with Poland runs along the Oder river.</p>
+        </article>
+      </div>
+      <div class="pc-nav"><span class="pc-dots"></span><span class="pc-arrows"><button class="pc-arrow" data-d="-1" type="button" aria-label="Previous period"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button><button class="pc-arrow" data-d="1" type="button" aria-label="Next period"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></span></div>
+      <p class="pc-picked" id="pc1-picked" aria-live="polite"></p>
+    </div>
+    <div class="read after-card">
+      <p class="body">Found yours? Then one look at Germany has already taken you from 140 possible years to just 30 or 40.</p>
+      <p class="body" data-src="germany-borders/occupied germany-borders/reunified soviet-union/one pakistan-bangladesh/bangladesh">There is one pitfall to watch out for. If your globe shows one unified Germany, look east of Poland: does it say Soviet Union or U.S.S.R. there? Then your globe could come from two different periods: just after the war (1945 to 1949), or a short time in 1990 and 1991 when Germany was already reunified but the Soviet Union had not yet fallen apart. To tell these two periods apart, look for Bangladesh, directly on the eastern side of India. If it is there, your globe is from 1990 or 1991. If it isn't, your globe is from just after the war, so choose the war era.</p>
+    </div>
+  </section>
+
+  <section class="wide" id="step-2">
+    <div class="read">
+      <p class="kicker">Step 2</p>
+      <h2>Find the decade</h2>
+      <p class="body lead-in">Now that we roughly know which period your globe is from, one more question can split that period in half. For each of the four periods I picked a change somewhere in the world that does this almost perfectly.</p>
+      <p class="body lead-in" id="q2-intro"><span id="q2-you">In step 1 you found the Germany on your globe, and with it your period.</span> <span class="q2-see">The question below narrows it down further.</span></p>
+    </div>
+    <div class="q2" id="q2">
+      <div class="q2-live">
+        <div class="q2-q">
+          <div class="q2-head">
+            <p class="t-count" id="q2-k">Step 2 · For the German Empire</p>
+            <h3 class="t-title" id="q2-title" tabindex="-1">Are Sweden and Norway one country?</h3>
+            <p class="q2-look" id="q2-look"><span class="q2-where"></span> <span class="q2-why"></span></p>
+          </div>
+          <div class="q2-pick">
+            <!-- phones and upright iPads: the two worlds side by side (guide.css). Upright iPads: above the answer buttons (a
+                 tap on a world answers too); phones: the worlds ARE the answers, small cards like step 1's -->
+            <div class="q2-duo">
+              <button class="q2-world" type="button"><span class="q2-mini"><canvas></canvas><span class="q2-badge" aria-hidden="true"><svg viewBox="-6 -6 12 12"><path d="M-4 0.3 L-1.3 3 L4 -3.2"/></svg></span></span><span class="q2-cap"><b class="q2-wl"></b><span class="q2-when"></span></span></button>
+              <button class="q2-world" type="button"><span class="q2-mini"><canvas></canvas><span class="q2-badge" aria-hidden="true"><svg viewBox="-6 -6 12 12"><path d="M-4 0.3 L-1.3 3 L4 -3.2"/></svg></span></span><span class="q2-cap"><b class="q2-wl"></b><span class="q2-when"></span></span></button>
+            </div>
+            <div class="yesno q2-opts"><button class="q2-opt" id="q2-yes" type="button"></button><button class="q2-opt" id="q2-no" type="button"></button></div>
+          </div>
+        </div>
+        <figure class="q2-fig">
+          <div class="lens q2-lens" id="q2-lens"><canvas></canvas><canvas></canvas></div>
+          <figcaption class="lens-cap" id="q2-cap"></figcaption>
+        </figure>
+      </div>
+      <!-- the overview: all four periods, their question and its two worlds (guide.js fills it) -->
+      <ol class="q2-fallback">
+        <li data-src="germany-borders/empire sweden-norway-union/union sweden-norway-union/separate"><b>German Empire (1886–1920):</b> are Sweden and Norway one country? One country before 1905, separate countries after 1905.</li>
+        <li data-src="germany-borders/weimar germany-borders/occupied iran-name/persia iran-name/iran"><b>The war era (1920–1949):</b> is the country called Iran or Persia? Persia before 1935, Iran after 1935.</li>
+        <li data-src="germany-borders/divided pakistan-bangladesh/two-wings pakistan-bangladesh/bangladesh"><b>Two Germanies (1949–1990):</b> does it say East Pakistan or Bangladesh? East Pakistan before 1971, Bangladesh after 1971.</li>
+        <li data-src="germany-borders/reunified south-sudan/one south-sudan/two"><b>Reunified Germany (since 1990):</b> are Sudan and South Sudan separate countries? One country before 2011, separate countries after 2011.</li>
+      </ol>
+    </div>
+    <p class="pc-picked" id="q2-picked" aria-live="polite"></p>
+    <div class="read after-card">
+      <p class="body" id="q2-end">After answering only two questions, we have already managed to rule out most of the years between 1886 and today! I think this is quite cool: if you know which two questions to ask, you can already narrow the date of a globe down to a rough period of around 15 to 20 years.</p>
+      <p class="body">It feels a little bit redundant to say, but don't treat these years as absolute borders (haha). Globe makers of course don't redraw the world overnight, and an old name or border can stay in print for another couple of years, especially if the change was politically disputed.</p>
+    </div>
+  </section>
+
+  <section class="wide" id="step-3">
+    <div class="read">
+      <p class="kicker">Step 3</p>
+      <h2>Play detective</h2>
+      <p class="body lead-in">As I mentioned, your globe's date will now be down to a period of fifteen or twenty years. In this third and final step, we will use specific changes in history to narrow this down even further. In the last 140 years, almost every year something changed that can help us date a globe. For each period I have selected the five most relevant changes that split the remaining years evenly.</p>
+      <p class="body lead-in" id="q3-intro">Which five you need depends on your answers in the first two steps.</p>
+    </div>
+    <div class="q2 q3" id="q3">
+      <div class="q3-live">
+        <!-- the five changes on a line, by name and year (guide.js fills it); the brass stretch is where the globe still fits -->
+        <div class="q3-line" id="q3-line" role="group" aria-label="The five changes, from oldest to newest"></div>
+        <div class="q3-body">
+          <div class="q3-head">
+            <p class="q3-k" id="q3-k"></p>
+            <h3 class="t-title" id="q3-title" tabindex="-1"></h3>
+            <p class="q2-look" id="q3-look"></p>
+          </div>
+          <div class="q3-duo">
+            <button class="q3-world" type="button"><span class="q3-mini"><canvas></canvas><span class="q3-badge" aria-hidden="true"><svg viewBox="-6 -6 12 12"><path d="M-4 0.3 L-1.3 3 L4 -3.2"/></svg></span></span><b class="q3-wl"></b><span class="q3-when"></span></button>
+            <button class="q3-world" type="button"><span class="q3-mini"><canvas></canvas><span class="q3-badge" aria-hidden="true"><svg viewBox="-6 -6 12 12"><path d="M-4 0.3 L-1.3 3 L4 -3.2"/></svg></span></span><b class="q3-wl"></b><span class="q3-when"></span></button>
+          </div>
+          <div class="q3-foot"><button class="unsure" id="q3-skip" type="button">I can't tell</button><button class="unsure" id="q3-again" type="button" hidden>Start again</button></div>
+        </div>
+      </div>
+      <!-- the same five per period in words, where there is no script -->
+      <ol class="q2-fallback">
+        <li data-src="germany-borders/empire sweden-norway-union/union brazil-name/united-states taiwan/japanese spanish-antilles/us-occupied australia-federation/commonwealth panama-independence/independent"><b>1886–1905:</b> Brazil becomes a republic (1889), Taiwan becomes Japanese (1895), Cuba is no longer Spanish (1898), Australia becomes one country (1901), Panama leaves Colombia (1903).</li>
+        <li data-src="sweden-norway-union/separate germany-borders/empire congo-name/belgian-congo south-africa-union/union albania/independent st-petersburg-name/petrograd poland-borders/interwar"><b>1905–1920:</b> the Congo becomes Belgian (1908), South Africa becomes one country (1910), Albania appears (1912), St Petersburg becomes Petrograd (1914), Poland returns (1918).</li>
+        <li data-src="germany-borders/weimar iran-name/persia ussr-name/ussr oslo-name/oslo beijing-name/peiping istanbul-name/istanbul saudi-arabia-name/saudi-arabia"><b>1920–1935:</b> Russia becomes the U.S.S.R. (1922), Christiania becomes Oslo (1925), Peking becomes Peiping (1928), Constantinople becomes Istanbul (1930), Saudi Arabia gets its name (1932).</li>
+        <li data-src="iran-name/iran germany-borders/occupied burma/separate-colony baltic-states/soviet poland-borders/postwar pakistan-bangladesh/two-wings israel-borders/israel-1949"><b>1935–1949:</b> Burma is split from India (1937), the Baltic states become Soviet (1940), Poland moves west (1945), Pakistan appears (1947), Israel is founded (1948).</li>
+        <li data-src="germany-borders/divided pakistan-bangladesh/two-wings vietnam/two ghana-name/ghana french-black-africa/independent tanzania-name/tanzania botswana-name/botswana"><b>1949–1971:</b> Vietnam is split in two (1954), the Gold Coast becomes Ghana (1957), French West Africa breaks up (1960), Tanganyika becomes Tanzania (1964), Bechuanaland becomes Botswana (1966).</li>
+        <li data-src="pakistan-bangladesh/bangladesh germany-borders/divided ceylon-sri-lanka/sri-lanka vietnam/one zimbabwe-name/zimbabwe burkina-faso-name/burkina myanmar-name/myanmar"><b>1971–1990:</b> Ceylon becomes Sri Lanka (1972), Vietnam becomes one country (1976), Rhodesia becomes Zimbabwe (1980), Upper Volta becomes Burkina Faso (1984), Burma becomes Myanmar (1989).</li>
+        <li data-src="germany-borders/reunified south-sudan/one soviet-union/fifteen czechoslovakia-borders/split congo-name/drc east-timor/independent montenegro/independent"><b>1990–2011:</b> the Soviet Union falls apart (1991), Czechoslovakia splits (1993), Zaire becomes DR Congo (1997), East Timor becomes independent (2002), Montenegro leaves Serbia (2006).</li>
+        <li data-src="south-sudan/two cabo-verde-name/cabo-verde czechia-name/czechia eswatini-name/eswatini turkiye-name/turkiye gulf-of-america/america"><b>Since 2011:</b> Cape Verde becomes Cabo Verde (2013), the Czech Republic becomes Czechia (2016), Swaziland becomes Eswatini (2018), Turkey becomes Türkiye (2022), the Gulf of Mexico becomes the Gulf of America (2025).</li>
+      </ol>
+    </div>
+    <p class="pc-picked" id="q3-picked" aria-live="polite"></p>
+    <div class="read q3-after">
+      <!-- guide.js rewrites both spans once the reader has dated a globe with steps 2 and 3 -->
+      <p class="body lead-in">So, there we have it! <span id="q3-made">Your globe should now be down to just a few years, and that with only a handful of questions.</span></p>
+      <p class="body lead-in">If you are interested in narrowing it down even further, feel free to use <a href="../">the tool I have created</a>. It asks you a series of yes or no questions to help you date your globe, map or atlas even more precisely.</p>
+      <p class="body lead-in">If you would rather test your own knowledge after this blog, I have also created <a href="../?play">a game</a>. You are presented with a globe from a random year, and you have five guesses to estimate when it was made.</p>
+      <p class="body lead-in">Finally, I have put all the information from this blog together in one overview: a flowchart inspired by the <a href="https://xkcd.com/1688/" target="_blank" rel="noopener">XKCD comic</a> I mentioned before. <span id="q3-route">Start in the middle and follow the arrows to date any globe you come across.</span></p>
+      <p class="body lead-in">Hope you enjoyed it!</p>
+    </div>
+    <!-- every question of the three steps in one drawing, the reader's own route highlighted (flowchart.js) -->
+    <div class="fc-card" id="flowchart">
+      <div class="fc-bar">
+        <button class="fc-tgl" id="fc-tgl" type="button" role="switch" aria-checked="true" hidden><i aria-hidden="true"></i>Highlight my route</button>
+        <button class="fc-share" id="fc-share" type="button"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v9.5M5.8 5 9 1.9 12.2 5M6.5 7.5H4.5v8.5h9V7.5h-2"/></svg><span aria-live="polite">Share</span></button>
+      </div>
+      <figure class="fc" id="flowchart-square"></figure>
+      <figure class="fc" id="flowchart-wide"></figure>
+    </div>
+  </section>
+
+  <!-- the cheat sheet: one screen tall, its list scrolls inside it. A table in the HTML, a tbody per decade, so search
+       engines read every clue; guide.js only searches it (data-k: words to find a row by that it doesn't show; clue-names.js: the names in other languages) -->
+  <section id="cheat-sheet">
+    <div class="cs-head">
+      <p class="kicker">Cheat sheet</p>
+      <h2>Summary of globe changes</h2>
+      <p class="body">Here is a collection of some clues that <a href="../">the tool</a> uses to date a globe. In total I have collected 229 clues, some of them are listed here and they should help you narrow down the years in which your globe was made.</p>
+      <div class="cs-find" role="search"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5"/><path d="M11.3 11.3 15.5 15.5"/></svg><input id="cs-find" type="search" placeholder="Search a name or region" aria-label="Search the 70 clues" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><span class="cs-count" id="cs-count" role="status"></span><button class="cs-clear" id="cs-clear" type="button" aria-label="Clear the search" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg></button></div>
+    </div>
+    <div class="cs-list" id="cs-list" role="region" aria-label="The 74 clues" tabindex="0">
+      <table class="cs-t" id="cs-t">
+        <caption class="vh">74 changes on the world map that date a globe, from 1889 to 2025: the year, the old name, the new name and where to look</caption>
+        <thead><tr><th scope="col">Year</th><th scope="col">Before</th><th scope="col">After</th><th scope="col" class="cs-w">Where to look</th></tr></thead>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">1880s</th></tr>
+        <tr data-src="brazil-name/united-states" data-k="america"><td class="cs-y">1889</td><td class="cs-n">Empire of Brazil</td><td class="cs-n cs-new">United States of Brazil</td><td class="cs-w">The largest country in South America</td></tr>
+        </tbody>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">1890s</th></tr>
+        <tr data-src="taiwan/japanese" data-k="asia formosa china"><td class="cs-y">1895</td><td class="cs-n">Chinese Taiwan</td><td class="cs-n cs-new">Japanese Taiwan</td><td class="cs-w">The island off the coast of China, also called Formosa</td></tr>
+        <tr data-src="spanish-antilles/us-occupied" data-k="america spain"><td class="cs-y">1898</td><td class="cs-n">Spanish Cuba</td><td class="cs-n cs-new">Cuba</td><td class="cs-w">Just south of Florida</td></tr>
+        </tbody>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">1900s</th></tr>
+        <tr data-src="australia-federation/commonwealth" data-k="oceania queensland"><td class="cs-y">1901</td><td class="cs-n">Six Australian colonies</td><td class="cs-n cs-new">Australia</td><td class="cs-w">South of Indonesia</td></tr>
+        <tr data-src="panama-independence/independent" data-k="america"><td class="cs-y">1903</td><td class="cs-n">Panama part of Colombia</td><td class="cs-n cs-new">Panama</td><td class="cs-w">Where Central and South America meet</td></tr>
+        <tr data-src="sweden-norway-union/separate" data-k="europe"><td class="cs-y">1905</td><td class="cs-n">Sweden and Norway as one</td><td class="cs-n cs-new">Two separate countries</td><td class="cs-w">Scandinavia</td></tr>
+        <tr data-src="congo-name/belgian-congo"><td class="cs-y">1908</td><td class="cs-n">Congo Free State</td><td class="cs-n cs-new">Belgian Congo</td><td class="cs-w">The middle of Africa</td></tr>
+        </tbody>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">1910s</th></tr>
+        <tr data-src="south-africa-union/union"><td class="cs-y">1910</td><td class="cs-n">Cape Colony and Transvaal</td><td class="cs-n cs-new">Union of South Africa</td><td class="cs-w">The southern tip of Africa</td></tr>
+        <tr data-src="czechoslovakia-borders/interwar"><td class="cs-y">1918</td><td class="cs-n">Austria-Hungary</td><td class="cs-n cs-new">Austria, Hungary and Czechoslovakia</td><td class="cs-w">Central Europe</td></tr>
+        <tr data-src="poland-borders/interwar" data-k="europe"><td class="cs-y">1918</td><td class="cs-n">No Poland</td><td class="cs-n cs-new">Poland</td><td class="cs-w">Between Germany and Russia</td></tr>
+        </tbody>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">1920s</th></tr>
+        <tr data-src="ireland-name/free-state" data-k="europe northern"><td class="cs-y">1922</td><td class="cs-n">One Ireland, no border</td><td class="cs-n cs-new">Irish Free State</td><td class="cs-w">West of Great Britain</td></tr>
+        <tr data-src="ussr-name/ussr" data-k="russia soviet union ussr asia"><td class="cs-y">1922</td><td class="cs-n">Russian Empire</td><td class="cs-n cs-new">U.S.S.R.</td><td class="cs-w">From Eastern Europe to the Pacific</td></tr>
+        <tr data-src="oslo-name/oslo" data-k="europe kristiania"><td class="cs-y">1925</td><td class="cs-n">Christiania</td><td class="cs-n cs-new">Oslo</td><td class="cs-w">The capital of Norway</td></tr>
+        </tbody>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">1930s</th></tr>
+        <tr data-src="istanbul-name/istanbul" data-k="europe asia"><td class="cs-y">1930</td><td class="cs-n">Constantinople</td><td class="cs-n cs-new">Istanbul</td><td class="cs-w">The largest city in Turkey</td></tr>
+        <tr data-src="saudi-arabia-name/saudi-arabia" data-k="middle east asia"><td class="cs-y">1932</td><td class="cs-n">Hejaz and Nejd</td><td class="cs-n cs-new">Saudi Arabia</td><td class="cs-w">The Arabian Peninsula</td></tr>
+        <tr data-src="iran-name/iran" data-k="middle east asia"><td class="cs-y">1935</td><td class="cs-n">Persia</td><td class="cs-n cs-new">Iran</td><td class="cs-w">Between Iraq and Afghanistan</td></tr>
+        </tbody>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">1940s</th></tr>
+        <tr data-src="germany-borders/occupied" data-k="europe"><td class="cs-y">1945</td><td class="cs-n">Germany with East Prussia</td><td class="cs-n cs-new">A smaller Germany</td><td class="cs-w">Between France and Poland</td></tr>
+        <tr data-src="korea-border/parallel" data-k="asia north korea"><td class="cs-y">1945</td><td class="cs-n">One Korea</td><td class="cs-n cs-new">North and South Korea</td><td class="cs-w">East of China</td></tr>
+        <tr data-src="pakistan-bangladesh/two-wings"><td class="cs-y">1947</td><td class="cs-n">British India</td><td class="cs-n cs-new">India and Pakistan</td><td class="cs-w">South Asia</td></tr>
+        <tr data-src="israel-borders/israel-1949" data-k="middle east asia"><td class="cs-y">1948</td><td class="cs-n">Palestine</td><td class="cs-n cs-new">Israel</td><td class="cs-w">Between Egypt and Lebanon</td></tr>
+        <tr data-src="thailand-name/thailand-again thailand-name/thailand"><td class="cs-y">1949</td><td class="cs-n">Siam</td><td class="cs-n cs-new">Thailand</td><td class="cs-w">Southeast Asia, also Thailand from 1939 to 1945</td></tr>
+        <tr data-src="indonesia-name/usi" data-k="asia"><td class="cs-y">1949</td><td class="cs-n">Dutch East Indies</td><td class="cs-n cs-new">Indonesia</td><td class="cs-w">The islands north of Australia</td></tr>
+        <tr data-src="newfoundland/canadian" data-k="america"><td class="cs-y">1949</td><td class="cs-n">Newfoundland on its own</td><td class="cs-n cs-new">Part of Canada</td><td class="cs-w">The east coast of Canada</td></tr>
+        </tbody>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">1950s</th></tr>
+        <tr data-src="vietnam/two"><td class="cs-y">1954</td><td class="cs-n">French Indochina</td><td class="cs-n cs-new">Vietnam, Laos and Cambodia</td><td class="cs-w">Southeast Asia</td></tr>
+        <tr data-src="ghana-name/ghana"><td class="cs-y">1957</td><td class="cs-n">Gold Coast</td><td class="cs-n cs-new">Ghana</td><td class="cs-w">The south coast of West Africa</td></tr>
+        </tbody>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">1960s</th></tr>
+        <tr data-src="french-black-africa/independent" data-k="ivory coast benin burkina guinea mauritania"><td class="cs-y">1960</td><td class="cs-n">French West Africa</td><td class="cs-n cs-new">Mali, Niger, Senegal and others</td><td class="cs-w">South of the Sahara</td></tr>
+        <tr data-src="congo-name/congo"><td class="cs-y">1960</td><td class="cs-n">Belgian Congo</td><td class="cs-n cs-new">Congo</td><td class="cs-w">The middle of Africa</td></tr>
+        <tr data-src="brazil-capital/brasilia" data-k="south america"><td class="cs-y">1960</td><td class="cs-n">Rio de Janeiro as capital</td><td class="cs-n cs-new">Brasília</td><td class="cs-w">The capital of Brazil</td></tr>
+        <tr data-src="volgograd-name/volgograd" data-k="soviet union ussr europe"><td class="cs-y">1961</td><td class="cs-n">Stalingrad</td><td class="cs-n cs-new">Volgograd</td><td class="cs-w">City in the south of Russia</td></tr>
+        <tr data-src="ruanda-urundi/two"><td class="cs-y">1962</td><td class="cs-n">Ruanda-Urundi</td><td class="cs-n cs-new">Rwanda and Burundi</td><td class="cs-w">Central Africa, west of Tanzania</td></tr>
+        <tr data-src="malaysia/malaysia" data-k="asia borneo"><td class="cs-y">1963</td><td class="cs-n">Malaya</td><td class="cs-n cs-new">Malaysia</td><td class="cs-w">Between Thailand and Singapore</td></tr>
+        <tr data-src="zambia-name/zambia"><td class="cs-y">1964</td><td class="cs-n">Northern Rhodesia</td><td class="cs-n cs-new">Zambia</td><td class="cs-w">Southern Africa, north of Zimbabwe</td></tr>
+        <tr data-src="tanzania-name/tanzania" data-k="zanzibar"><td class="cs-y">1964</td><td class="cs-n">Tanganyika</td><td class="cs-n cs-new">Tanzania</td><td class="cs-w">The east coast of Africa, below Kenya</td></tr>
+        <tr data-src="malawi-name/malawi"><td class="cs-y">1964</td><td class="cs-n">Nyasaland</td><td class="cs-n cs-new">Malawi</td><td class="cs-w">Southern Africa, east of Zambia</td></tr>
+        <tr data-src="lake-volta/lake" data-k="west"><td class="cs-y">1965</td><td class="cs-n">Ghana without a large lake</td><td class="cs-n cs-new">Lake Volta</td><td class="cs-w">Ghana, in West Africa</td></tr>
+        <tr data-src="botswana-name/botswana"><td class="cs-y">1966</td><td class="cs-n">Bechuanaland</td><td class="cs-n cs-new">Botswana</td><td class="cs-w">Just north of South Africa</td></tr>
+        <tr data-src="kinshasa-name/kinshasa" data-k="zaire"><td class="cs-y">1966</td><td class="cs-n">Léopoldville</td><td class="cs-n cs-new">Kinshasa</td><td class="cs-w">The capital of DR Congo, in Africa</td></tr>
+        </tbody>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">1970s</th></tr>
+        <tr data-src="gulf-protectorates/independent" data-k="middle east asia uae dubai"><td class="cs-y">1971</td><td class="cs-n">Trucial States</td><td class="cs-n cs-new">United Arab Emirates</td><td class="cs-w">On the Persian Gulf</td></tr>
+        <tr data-src="pakistan-bangladesh/bangladesh" data-k="asia"><td class="cs-y">1971</td><td class="cs-n">East Pakistan</td><td class="cs-n cs-new">Bangladesh</td><td class="cs-w">On the eastern side of India</td></tr>
+        <tr data-src="egypt-name/egypt-again egypt-name/uar" data-k="africa middle east uar"><td class="cs-y">1971</td><td class="cs-n">United Arab Republic</td><td class="cs-n cs-new">Egypt</td><td class="cs-w">Also called Egypt before 1958</td></tr>
+        <tr data-src="ceylon-sri-lanka/sri-lanka" data-k="asia"><td class="cs-y">1972</td><td class="cs-n">Ceylon</td><td class="cs-n cs-new">Sri Lanka</td><td class="cs-w">The island south of India</td></tr>
+        <tr data-src="belize-name/belize"><td class="cs-y">1973</td><td class="cs-n">British Honduras</td><td class="cs-n cs-new">Belize</td><td class="cs-w">Central America, below Mexico</td></tr>
+        <tr data-src="cambodia-name/kampuchea cambodia-name/khmer-republic" data-k="cambodia"><td class="cs-y">1975</td><td class="cs-n">Khmer Republic</td><td class="cs-n cs-new">Kampuchea</td><td class="cs-w">Southeast Asia, Khmer Republic from 1970</td></tr>
+        <tr data-src="benin-name/benin"><td class="cs-y">1975</td><td class="cs-n">Dahomey</td><td class="cs-n cs-new">Benin</td><td class="cs-w">West Africa, next to Nigeria</td></tr>
+        <tr data-src="guianas/french-only"><td class="cs-y">1975</td><td class="cs-n">Dutch Guiana</td><td class="cs-n cs-new">Suriname</td><td class="cs-w">The north coast of South America</td></tr>
+        <tr data-src="vietnam/one" data-k="north vietnam"><td class="cs-y">1976</td><td class="cs-n">North and South Vietnam</td><td class="cs-n cs-new">One Vietnam</td><td class="cs-w">Southeast Asia</td></tr>
+        <tr data-src="ho-chi-minh-city-name/ho-chi-minh-city" data-k="southeast asia"><td class="cs-y">1976</td><td class="cs-n">Saigon</td><td class="cs-n cs-new">Ho Chi Minh City</td><td class="cs-w">City in the south of Vietnam</td></tr>
+        <tr data-src="western-sahara/partitioned"><td class="cs-y">1976</td><td class="cs-n">Spanish Sahara</td><td class="cs-n cs-new">Western Sahara</td><td class="cs-w">West Africa, below Morocco</td></tr>
+        <tr data-src="djibouti-name/djibouti djibouti-name/afars-issas" data-k="french somaliland"><td class="cs-y">1977</td><td class="cs-n">Afars and Issas</td><td class="cs-n cs-new">Djibouti</td><td class="cs-w">East Africa, Afars and Issas from 1967</td></tr>
+        <tr data-src="beijing-name/beijing" data-k="asia"><td class="cs-y">1979</td><td class="cs-n">Peking</td><td class="cs-n cs-new">Beijing</td><td class="cs-w">The capital of China</td></tr>
+        </tbody>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">1980s</th></tr>
+        <tr data-src="zimbabwe-name/zimbabwe"><td class="cs-y">1980</td><td class="cs-n">Rhodesia</td><td class="cs-n cs-new">Zimbabwe</td><td class="cs-w">Southern Africa, west of Mozambique</td></tr>
+        <tr data-src="burkina-faso-name/burkina"><td class="cs-y">1984</td><td class="cs-n">Upper Volta</td><td class="cs-n cs-new">Burkina Faso</td><td class="cs-w">West Africa, north of Ghana</td></tr>
+        <tr data-src="myanmar-name/myanmar" data-k="asia"><td class="cs-y">1989</td><td class="cs-n">Burma</td><td class="cs-n cs-new">Myanmar</td><td class="cs-w">Between India and Thailand</td></tr>
+        <tr data-src="cambodia-name/cambodia-again cambodia-name/khmer-republic" data-k="southeast khmer"><td class="cs-y">1989</td><td class="cs-n">Kampuchea</td><td class="cs-n cs-new">Cambodia</td><td class="cs-w">Southeast Asia, also Cambodia before 1970</td></tr>
+        </tbody>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">1990s</th></tr>
+        <tr data-src="namibia-name/namibia"><td class="cs-y">1990</td><td class="cs-n">South West Africa</td><td class="cs-n cs-new">Namibia</td><td class="cs-w">The Atlantic coast of southern Africa</td></tr>
+        <tr data-src="germany-borders/reunified" data-k="europe reunified west germany east germany"><td class="cs-y">1990</td><td class="cs-n">West and East Germany</td><td class="cs-n cs-new">One Germany</td><td class="cs-w">Between France and Poland</td></tr>
+        <tr data-src="yemen/unified" data-k="middle east asia aden north yemen"><td class="cs-y">1990</td><td class="cs-n">North and South Yemen</td><td class="cs-n cs-new">One Yemen</td><td class="cs-w">Below Saudi Arabia</td></tr>
+        <tr data-src="soviet-union/fifteen" data-k="soviet union ussr ukraine kazakhstan estonia latvia lithuania belarus georgia armenia azerbaijan uzbekistan asia"><td class="cs-y">1991</td><td class="cs-n">U.S.S.R.</td><td class="cs-n cs-new">Russia and 14 other countries</td><td class="cs-w">From Eastern Europe to the Pacific</td></tr>
+        <tr data-src="st-petersburg-name/st-petersburg" data-k="soviet union ussr europe"><td class="cs-y">1991</td><td class="cs-n">Leningrad</td><td class="cs-n cs-new">St Petersburg</td><td class="cs-w">City in Russia, near Finland</td></tr>
+        <tr data-src="yugoslavia-breakup/split" data-k="europe balkans slovenia macedonia montenegro kosovo"><td class="cs-y">1992</td><td class="cs-n">Yugoslavia</td><td class="cs-n cs-new">Croatia, Serbia, Bosnia and others</td><td class="cs-w">Across the sea from Italy</td></tr>
+        <tr data-src="czechoslovakia-borders/split" data-k="europe"><td class="cs-y">1993</td><td class="cs-n">Czechoslovakia</td><td class="cs-n cs-new">Czech Republic and Slovakia</td><td class="cs-w">Between Germany and Ukraine</td></tr>
+        <tr data-src="eritrea/independent"><td class="cs-y">1993</td><td class="cs-n">Ethiopia with a coast</td><td class="cs-n cs-new">Eritrea</td><td class="cs-w">On the Red Sea, in East Africa</td></tr>
+        <tr data-src="mumbai-name/mumbai" data-k="asia"><td class="cs-y">1995</td><td class="cs-n">Bombay</td><td class="cs-n cs-new">Mumbai</td><td class="cs-w">City on the west coast of India</td></tr>
+        <tr data-src="congo-name/drc congo-name/zaire" data-k="democratic republic"><td class="cs-y">1997</td><td class="cs-n">Zaire</td><td class="cs-n cs-new">DR Congo</td><td class="cs-w">The middle of Africa, called Zaire from 1971</td></tr>
+        <tr data-src="nunavut/nunavut" data-k="north america"><td class="cs-y">1999</td><td class="cs-n">Northwest Territories only</td><td class="cs-n cs-new">Nunavut</td><td class="cs-w">The north of Canada</td></tr>
+        </tbody>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">2000s</th></tr>
+        <tr data-src="east-timor/independent" data-k="southeast asia timor-leste"><td class="cs-y">2002</td><td class="cs-n">East Timor in Indonesia</td><td class="cs-n cs-new">East Timor</td><td class="cs-w">North of Australia</td></tr>
+        <tr data-src="montenegro/independent" data-k="europe balkans yugoslavia"><td class="cs-y">2006</td><td class="cs-n">Serbia and Montenegro</td><td class="cs-n cs-new">Two separate countries</td><td class="cs-w">Across the sea from Italy</td></tr>
+        <tr data-src="kosovo/independent" data-k="europe balkans yugoslavia"><td class="cs-y">2008</td><td class="cs-n">Serbia with Kosovo</td><td class="cs-n cs-new">Kosovo</td><td class="cs-w">Next to Albania, not drawn on every globe</td></tr>
+        </tbody>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">2010s</th></tr>
+        <tr data-src="south-sudan/two" data-k="africa"><td class="cs-y">2011</td><td class="cs-n">One big Sudan</td><td class="cs-n cs-new">Sudan and South Sudan</td><td class="cs-w">Between Egypt and Kenya</td></tr>
+        <tr data-src="czechia-name/czechia" data-k="europe"><td class="cs-y">2016</td><td class="cs-n">Czech Republic</td><td class="cs-n cs-new">Czechia</td><td class="cs-w">Between Germany and Slovakia</td></tr>
+        <tr data-src="eswatini-name/eswatini"><td class="cs-y">2018</td><td class="cs-n">Swaziland</td><td class="cs-n cs-new">Eswatini</td><td class="cs-w">Between South Africa and Mozambique</td></tr>
+        <tr data-src="north-macedonia-name/north-macedonia" data-k="europe balkans"><td class="cs-y">2019</td><td class="cs-n">Macedonia</td><td class="cs-n cs-new">North Macedonia</td><td class="cs-w">Just north of Greece</td></tr>
+        </tbody>
+        <tbody>
+        <tr class="cs-d"><th scope="rowgroup" colspan="4">2020s</th></tr>
+        <tr data-src="turkiye-name/turkiye" data-k="europe asia turkiye"><td class="cs-y">2022</td><td class="cs-n">Turkey</td><td class="cs-n cs-new">Türkiye</td><td class="cs-w">Between Greece and Syria</td></tr>
+        <tr data-src="gulf-of-america/america"><td class="cs-y">2025</td><td class="cs-n">Gulf of Mexico</td><td class="cs-n cs-new">Gulf of America</td><td class="cs-w">Only on maps made in the United States</td></tr>
+        </tbody>
+      </table>
+      <p class="cs-none" id="cs-none" hidden>That one is not in this list.</p>
+    </div>
+  </section>
+
+  <!-- questions people ask: the same words as in the structured data in the head (tests/guide.test.mjs). Folded with the
+       browser's own <details>, so every answer is in the page for search engines; guide.js only makes it open smoothly -->
+  <section id="questions">
+    <div class="faq-head">
+      <p class="kicker">FAQ</p>
+      <h2>Questions people ask</h2>
+    </div>
+    <div class="faq">
+      <details><summary><h3>How can I tell how old my globe is?</h3><i aria-hidden="true"></i></summary><div class="faq-a"><p>In short, find the newest change that your globe shows and the oldest names or borders it still uses. If you know when those changes took place, you will know exactly when your globe was made. If you don't like to read, you can use <a href="../">the tool</a> I made, which asks you a series of yes or no questions.</p></div></details>
+      <details><summary><h3>Where can I find the date on a globe?</h3><i aria-hidden="true"></i></summary><div class="faq-a"><p>There is not that much space on a globe, I presume if there was one you would have already found it. Otherwise it is very often in the Pacific Ocean, but most globes don't have a date on them.</p></div></details>
+      <details><summary><h3>How do I date a Replogle or Cram globe?</h3><i aria-hidden="true"></i></summary><div class="faq-a"><p>It's the same way as any other globe, using this blog works just as well for Replogle or Cram globes. Both brands also made globes for many decades, so knowing the brand does not tell us much about the year it was made in.</p></div></details>
+      <details><summary><h3>Does this also work for old maps and atlases?</h3><i aria-hidden="true"></i></summary><div class="faq-a"><p>Yes. Maps and atlases show the same names and borders, so every clue on this page works for them too.</p></div></details>
+      <details><summary><h3>Is my old globe worth anything?</h3><i aria-hidden="true"></i></summary><div class="faq-a"><p>Probably not. If it looks really luxurious and is in pristine condition, then maybe. To be honest, I wouldn't be able to tell you that well. If you know the age, the maker and have the original stand, you can maybe compare prices on eBay.</p></div></details>
+      <details><summary><h3>How precisely can you date a globe?</h3><i aria-hidden="true"></i></summary><div class="faq-a"><p>In most cases to a period between 1 and 3 years. If you use <a href="../">the tool</a>, it combines the information of 229 historic events to narrow it down to sometimes even only a couple of months.</p></div></details>
+      <details data-src="ussr-name/ussr"><summary><h3>My globe shows the U.S.S.R. How old is it?</h3><i aria-hidden="true"></i></summary><div class="faq-a"><p>You can use the cheat sheet above, however the Soviet Union existed from 1922 to 1991, so your globe was most likely made in that period. To narrow it down, look at Germany: one country or two?</p></div></details>
+      <details data-src="burkina-faso-name/burkina"><summary><h3>Why does my globe show a country that no longer existed?</h3><i aria-hidden="true"></i></summary><div class="faq-a"><p>Globe makers didn't redraw the world immediately when a change happened. Old names and borders could stay in print for a few more years, especially when a change was politically disputed. I would trust the newest change you can find the most; if Upper Volta is named Burkina Faso you know with certainty the globe was made after 1984, for example.</p></div></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><span><span class="brand-mark">◍</span> Date a Globe</span> <i>·</i> <span>© 2026 Didier Merk</span></p>
+  <p><span>Borders: <a href="https://icr.ethz.ch/data/cshapes/">CShapes 2.0</a> (CC BY-NC 4.0)</span> <i>·</i> <span>Coastlines: <a href="https://www.naturalearthdata.com/">Natural Earth</a></span></p>
+</footer>
+<!-- Served from node_modules by tools/serve.mjs, like the app's; the published build copies these files -->
+<script src="../v/3ce62464b9/node_modules/d3/dist/d3.min.js"></script>
+<script src="../v/3ce62464b9/node_modules/topojson-client/dist/topojson-client.min.js"></script>
+<script type="module" src="../v/3ce62464b9/guide/guide.js"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1ccd115f27ba4a3c99c985355ce50707"}'></script>
+</body>
+</html>

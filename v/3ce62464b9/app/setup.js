@@ -15,6 +15,9 @@ const EUROPE = { lat: 42, lon: 12, zoom: 1 };
 // Phones go from the landing page straight to typing: the keyboard rises with the tap, so the globe rides up
 // with it on the keyboard's own curve (a quick start that settles softly) into the small lens beside the question
 const GLIDE = { ms: 900, ease: bezier(0.2, 0.8, 0.2, 1) };
+// Wide screens: the hero globe moves into its column and the camera flies into the first country as one move, on one
+// clock: it gets going at once (no still beat while the landing fades) and settles softly into the lens
+const ARRIVE = { ms: 1200, ease: bezier(0.35, 0, 0.15, 1) };
 const root = document.documentElement;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Phones and upright tablets: one column, where the moves below replace the cross-fades. */
@@ -172,8 +175,25 @@ export function createSetupFlow({ bundle, world, globe, panel, landingEl, captio
     const m = Math.max(0, Math.min((room.ring - bottom - above) / 2, room.ring + 12 - room.gap - bottom));
     if (m >= 1) doors.style.marginTop = `${Math.round(m)}px`;
   }
+  /**
+   * "Or read the guide", at the foot of the screen. Laptops: on the paper right of the globe, in the corner, or as far up
+   * the side as it takes to keep clear of the ring. Phones and iPads: on the globe, under its middle (a phone on its side
+   * has the globe on the right).
+   */
+  function placeGuide() {
+    const pill = landingEl.querySelector('.hero-guide');
+    if (!pill) return;
+    pill.style.left = pill.style.bottom = '';
+    const cls = document.documentElement.classList, ring = globe.heroRing?.();
+    if (!ring) return;
+    if (!cls.contains('vp-wide') || cls.contains('vp-touch')) { pill.style.left = `${Math.round(ring.cx)}px`; return; }
+    const clear = ring.r + 14, dx = pill.offsetLeft - ring.cx, foot = pill.offsetTop + pill.offsetHeight;
+    const dy = dx < clear ? Math.sqrt(clear ** 2 - Math.max(0, dx) ** 2) : 0, over = foot - (ring.cy - dy);
+    if (dy && over > 0) pill.style.bottom = `${Math.round(innerHeight - foot + over)}px`;
+  }
+  const placeLanding = () => { placeDoors(); placeGuide(); };
   // a frame later: the globe takes its own new size on the same resize
-  addEventListener('resize', () => requestAnimationFrame(() => { if (document.body.classList.contains('mode-landing')) placeDoors(); }));
+  addEventListener('resize', () => requestAnimationFrame(() => { if (document.body.classList.contains('mode-landing')) placeLanding(); }));
 
   function showLanding() {
     cleanup?.(); cleanup = null;
@@ -193,8 +213,9 @@ export function createSetupFlow({ bundle, world, globe, panel, landingEl, captio
           <button class="btn-begin" id="begin">Find out when <span class="arrow" aria-hidden="true">→</span></button>
           <button class="hero-game" id="play" type="button"><span class="hero-new">New<span class="vd-sr">: </span></span>Guess a globe’s year</button>
         </div>
-      </div>`;
-    placeDoors(); document.fonts?.ready.then(placeDoors);
+      </div>
+      <a class="hero-guide" href="how-old-is-my-globe/#post">Or read the guide</a>`; // the published address: tools/dist.mjs
+    placeLanding(); document.fonts?.ready.then(placeLanding);
     const strips = [...landingEl.querySelectorAll('.strip')];
     const roll = (year) => String(year).split('').forEach((d, i) => { strips[i].style.transform = `translateY(-${Number(d) * 10}%)`; });
     clearInterval(rollerTimer);
@@ -230,8 +251,8 @@ export function createSetupFlow({ bundle, world, globe, panel, landingEl, captio
         document.body.classList.add('arriving');
         setTimeout(() => document.body.classList.remove('arriving'), 1600);
         landingEl.innerHTML = '';
-        globe.setStage('panel');
-        showLanguage();
+        globe.setStage('panel', ARRIVE);
+        showLanguage({ glide: ARRIVE });
       });
     });
   }
@@ -246,19 +267,19 @@ export function createSetupFlow({ bundle, world, globe, panel, landingEl, captio
   const orList = (xs) => (xs.length < 3 ? xs.join(' or ') : `${xs.slice(0, -1).join(', ')} or ${xs.at(-1)}`);
 
   /** typing: arriving from the landing page on a phone, laid out for the keyboard from the start. */
-  function showLanguage({ typing = false, arrive = null } = {}) {
+  function showLanguage({ typing = false, arrive = null, glide = null } = {}) {
     if (state.language && state.language !== 'xx') return showDetected(state.language);
-    startDetection({ typing, arrive });
+    startDetection({ typing, arrive, glide });
   }
 
   /**
    * Start over with every language possible; earlier answers are kept to prefill. probe: begin with this
    * country ("Not Dutch?" stays on the country in view, its earlier answer ready to retype).
    */
-  function startDetection({ typing = false, arrive = null, probe = null } = {}) {
+  function startDetection({ typing = false, arrive = null, probe = null, glide = null } = {}) {
     state.candidates = LANGS;
     state.asked = [];
-    showAsk(probe ?? nextProbe(LANGS, []), { typing, arrive });
+    showAsk(probe ?? nextProbe(LANGS, []), { typing, arrive, glide });
   }
 
   /** Focus the answer field (inside a tap, so an iPhone raises its keyboard); select an earlier answer to retype. */
@@ -302,11 +323,12 @@ export function createSetupFlow({ bundle, world, globe, panel, landingEl, captio
     globe.flyTo(closeUp(probe, countries), glide ? glide.ms : 1500, { mark: false, ease: glide?.ease });
   }
 
-  function showAsk(probe, { typing = false, arrive = null } = {}) {
+  /** glide: the camera's flight on the clock of a move it is part of (the landing's globe moving into its column). */
+  function showAsk(probe, { typing = false, arrive = null, glide = null } = {}) {
     setMode('setup');
     const inPlace = askTyping();
     state.probe = probe;
-    showProbe(probe, { glide: typing ? GLIDE : null, hop: inPlace });
+    showProbe(probe, { glide: typing ? GLIDE : glide, hop: inPlace });
     captionEl.textContent = '';
 
     // The next country while typing: the keyboard stays up and nothing moves but the globe and the words.

@@ -17,6 +17,11 @@ Questions it answers: "When was my globe made?", "How old is my globe?", "How do
 - Test your knowledge: you see a globe from the past and guess the year it shows. Five guesses; every miss earns a hint that says why the guess was too early or too late.
 - Share your score with friends, or send your own dated globe to a friend as a game.
 
+## Guide: How old is my globe?
+
+- https://dateaglobe.app/how-old-is-my-globe/ explains how to date an old globe or map by hand: find the newest change it knows about and the oldest name it still uses, and it was made between those two dates.
+- It has three steps (what Germany looks like, one question per period, five changes per period), a flowchart of all questions, a cheat sheet of 74 clues with the year each changed (Ceylon to Sri Lanka in 1972, Persia to Iran in 1935, Zaire to DR Congo in 1997 …), and answers to common questions such as "Where can I find the date on a globe?" and "Is my old globe worth anything?".
+
 ## Facts
 
 - Free, no account, runs in the browser on phones, tablets and computers: https://dateaglobe.app/
